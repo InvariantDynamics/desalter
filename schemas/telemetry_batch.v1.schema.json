@@ -1,0 +1,73 @@
+{
+  "$defs": {
+    "TelemetryObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scope"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "observed_at"
+      ],
+      "title": "TelemetryObservation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "default": "metrics",
+      "enum": [
+        "metrics",
+        "traces",
+        "logs",
+        "events"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "observations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TelemetryObservation"
+      },
+      "title": "Observations",
+      "type": "array"
+    }
+  },
+  "title": "TelemetryBatch",
+  "type": "object"
+}

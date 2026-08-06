@@ -1,0 +1,220 @@
+{
+  "$defs": {
+    "SensorEnvelope": {
+      "additionalProperties": false,
+      "description": "Tracked HSP telemetry-envelope subset used by the refinery adapter.",
+      "properties": {
+        "compression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compression"
+        },
+        "envelope_type": {
+          "const": "telemetry_batch",
+          "default": "telemetry_batch",
+          "title": "Envelope Type",
+          "type": "string"
+        },
+        "environment_id": {
+          "minLength": 1,
+          "title": "Environment Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "hsp.v1",
+          "default": "hsp.v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sensor_id": {
+          "minLength": 1,
+          "title": "Sensor Id",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "telemetry_batch": {
+          "$ref": "#/$defs/TelemetryBatch"
+        },
+        "tenant_id": {
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "trace_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trace Id"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "sensor_id",
+        "environment_id",
+        "sequence",
+        "observed_at",
+        "telemetry_batch"
+      ],
+      "title": "SensorEnvelope",
+      "type": "object"
+    },
+    "TelemetryBatch": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "metrics",
+          "enum": [
+            "metrics",
+            "traces",
+            "logs",
+            "events"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "observations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TelemetryObservation"
+          },
+          "title": "Observations",
+          "type": "array"
+        }
+      },
+      "title": "TelemetryBatch",
+      "type": "object"
+    },
+    "TelemetryObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scope"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "observed_at"
+      ],
+      "title": "TelemetryObservation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "envelope": {
+      "$ref": "#/$defs/SensorEnvelope"
+    },
+    "envelope_type": {
+      "const": "telemetry_batch",
+      "default": "telemetry_batch",
+      "title": "Envelope Type",
+      "type": "string"
+    },
+    "environment_id": {
+      "minLength": 1,
+      "title": "Environment Id",
+      "type": "string"
+    },
+    "input_kind": {
+      "const": "direct_hsp_envelope",
+      "default": "direct_hsp_envelope",
+      "title": "Input Kind",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "hsp.observer_handoff.v1",
+      "default": "hsp.observer_handoff.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sensor_id": {
+      "minLength": 1,
+      "title": "Sensor Id",
+      "type": "string"
+    },
+    "sequence": {
+      "minimum": 0,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "subject": {
+      "minLength": 1,
+      "title": "Subject",
+      "type": "string"
+    },
+    "tenant_id": {
+      "minLength": 1,
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "translation_rule": {
+      "const": "direct_envelope_passthrough",
+      "default": "direct_envelope_passthrough",
+      "title": "Translation Rule",
+      "type": "string"
+    }
+  },
+  "required": [
+    "subject",
+    "tenant_id",
+    "environment_id",
+    "sensor_id",
+    "sequence",
+    "envelope"
+  ],
+  "title": "ObserverHandoff",
+  "type": "object"
+}

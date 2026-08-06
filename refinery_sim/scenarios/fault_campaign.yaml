@@ -1,0 +1,154 @@
+# Normal (fault-free) 72 h baseline run — SPEC §7.
+name: fault_campaign
+duration_s: 259200        # 72 h
+dt: 1.0
+sample_every: 60          # 1 sample/min
+seed: 7
+
+feed:
+  flow: 200.0             # kg/s crude
+  T: 300.0
+  P: 500.0
+  comp:
+    LPG: 0.02
+    NAPHTHA: 0.25
+    KEROSENE: 0.12
+    DIESEL: 0.20
+    VGO: 0.25
+    RESID: 0.16
+
+extra_feeds:
+  STEAM:                  # dilution steam to the steam cracker (slate proxy)
+    flow: 10.0
+    T: 520.0
+    P: 300.0
+    comp: {FUEL_GAS: 1.0}
+
+units:
+  CDU:
+    type: CrudeUnit
+    params: {T_furnace_sp: 640.0, feed_valve: 80.0, seed: 101}
+  FCC:
+    type: FluidCatCracker
+    params: {T_riser_sp: 800.0, seed: 102}
+  HYDROCRACKER:
+    type: Hydrocracker
+    params: {T_bed_sp: 660.0, seed: 103}
+  COKER:
+    type: DelayedCoker
+    params: {cycle_period: 57600.0, seed: 104}
+  NAPHTHA_HT:
+    type: Hydrotreater
+    params: {removal: 0.98, seed: 105}
+  DIESEL_HT:
+    type: Hydrotreater
+    params: {removal: 0.97, seed: 106}
+  REFORMER:
+    type: NaphthaReformer
+    params: {T_sp: 780.0, seed: 107}
+  SULFUR:
+    type: SulfurBlock
+    params: {claus_recovery: 0.95, seed: 108}
+  STEAM_CRACKER:
+    type: SteamCracker
+    params: {T_coil_sp: 1120.0, seed: 109}
+  AROMATICS:
+    type: AromaticsComplex
+    params: {seed: 110}
+  POLY_PE:
+    type: Polymerizer
+    params: {product: PE, seed: 111}
+  POLY_PP:
+    type: Polymerizer
+    params: {product: PP, seed: 112}
+  NAPHTHA_SPLIT:
+    type: FlowSplitter
+    params: {splits: {reformer: 0.6, cracker: 0.4}, seed: 113}
+  H2_SPLIT:
+    type: FlowSplitter
+    params: {splits: {hydrocracker: 0.5, diesel_ht: 0.25, naphtha_ht: 0.25}, seed: 114}
+
+# (from_unit, from_port, to_unit, to_port) per SPEC §5 default flowsheet.
+topology:
+  - [FEED, crude, CDU, crude_in]
+  - [STEAM, steam, STEAM_CRACKER, steam]
+  - [CDU, naphtha, NAPHTHA_HT, feed]
+  - [NAPHTHA_HT, product, NAPHTHA_SPLIT, feed]
+  - [NAPHTHA_SPLIT, reformer, REFORMER, feed]
+  - [NAPHTHA_SPLIT, cracker, STEAM_CRACKER, feed]
+  - [REFORMER, reformate, AROMATICS, feed]
+  - [REFORMER, h2, H2_SPLIT, feed]
+  - [H2_SPLIT, hydrocracker, HYDROCRACKER, h2]
+  - [H2_SPLIT, diesel_ht, DIESEL_HT, h2]
+  - [H2_SPLIT, naphtha_ht, NAPHTHA_HT, h2]
+  - [CDU, diesel, DIESEL_HT, feed]
+  - [COKER, lcgo, DIESEL_HT, feed]
+  - [CDU, lvgo, FCC, feed]
+  - [CDU, hvgo, HYDROCRACKER, feed]
+  - [CDU, resid, COKER, feed]
+  - [STEAM_CRACKER, ethylene, POLY_PE, feed]
+  - [STEAM_CRACKER, propylene, POLY_PP, feed]
+  - [STEAM_CRACKER, pygas, AROMATICS, pygas]
+  - [NAPHTHA_HT, offgas, SULFUR, feed]
+  - [DIESEL_HT, offgas, SULFUR, feed]
+
+control_loops:
+  # temperature loops drive the units' temperature setpoints (K in, K out)
+  - {name: cdu_furnace_tc, unit: CDU, measurement: FURNACE.T.01,
+     actuator: FURNACE.SP.01, setpoint: 640.0, kp: 2.0, ki: 0.05, kd: 0.5,
+     output_limits: [600.0, 680.0]}
+  # feed flow loop drives the CDU feed valve (% open)
+  - {name: cdu_feed_fc, unit: CDU, measurement: FEED.FLOW.01,
+     actuator: FEED.VALVE.01, setpoint: 200.0, kp: 0.1, ki: 0.002,
+     output_limits: [0.0, 100.0]}
+  - {name: fcc_riser_tc, unit: FCC, measurement: REACTOR.T.01,
+     actuator: REACTOR.SP.01, setpoint: 800.0, kp: 2.5, ki: 0.08, kd: 0.2,
+     output_limits: [760.0, 840.0]}
+  # conversion loop drives the FCC catalyst slide valve (% open); this is
+  # the actuator the F003 ValveStiction fault sticks (labels.valve CAT.V.01)
+  - {name: fcc_conv_cc, unit: FCC, measurement: REACTOR.CONV.01,
+     actuator: CAT.V.01, setpoint: 0.85, kp: 80.0, ki: 10.0, kd: 0.0,
+     output_limits: [0.0, 100.0]}
+  - {name: sc_coil_tc, unit: STEAM_CRACKER, measurement: COIL.T.01,
+     actuator: COIL.SP.01, setpoint: 1120.0, kp: 2.0, ki: 0.05, kd: 0.5,
+     output_limits: [1050.0, 1180.0]}
+
+faults:
+  # All 8 fault types, realistic windows across the 72 h campaign (§5 units).
+  - {id: F001, fault_type: Fouling, unit: STEAM_CRACKER,
+     start: 14400, end: 43200, severity: 0.7,
+     description: "Steam cracker coil fouling — reduced heat transfer"}
+  - {id: F002, fault_type: PumpTrip, unit: CDU,
+     start: 21600, end: 25200, severity: 1.0,
+     description: "CDU charge pump trip (1 h outage)"}
+  - {id: F003, fault_type: ValveStiction, unit: FCC,
+     start: 36000, end: 72000, severity: 0.5,
+     labels: {valve: CAT.V.01},
+     description: "FCC catalyst slide valve stiction"}
+  - {id: F004, fault_type: SensorDrift, unit: CDU,
+     start: 54000, end: 108000, severity: 0.6,
+     labels: {rate_per_hour: 0.015, direction: 1.0, tag: FURNACE.T.01},
+     description: "CDU furnace outlet T transmitter drifting high"}
+  - {id: F005, fault_type: SensorBias, unit: DIESEL_HT,
+     start: 64800, end: 93600, severity: 0.8,
+     labels: {bias_fraction: -0.04, tag: FEED.FLOW.01},
+     description: "Diesel HT feed flow meter biased low 4%"}
+  - {id: F006, fault_type: FeedChange, unit: CDU,
+     start: 86400, end: 115200, severity: 0.5,
+     labels: {flow_factor: 0.85},
+     description: "Crude supply curtailment — 15% feed turndown"}
+  - {id: F007, fault_type: CatalystDecay, unit: FCC,
+     start: 129600, end: 172800, severity: 0.7,
+     labels: {decay_rate_multiplier: 6.0},
+     description: "FCC catalyst accelerated deactivation (poisoning)"}
+  - {id: F008, fault_type: UtilityLoss, unit: HYDROCRACKER,
+     start: 180000, end: 194400, severity: 0.6,
+     labels: {utility: steam},
+     description: "MP steam header pressure loss affecting hydrocracker"}
+  - {id: F009, fault_type: Fouling, unit: CDU,
+     start: 201600, end: 230400, severity: 0.4,
+     description: "CDU preheat train fouling (mild)"}
+  - {id: F010, fault_type: SensorBias, unit: REFORMER,
+     start: 237600, end: 252000, severity: 0.5,
+     labels: {bias_fraction: 0.03, tag: REACTOR.T.01},
+     description: "Reformer reactor T reading biased high"}

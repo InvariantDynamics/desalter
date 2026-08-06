@@ -1,0 +1,53 @@
+"""Typed, side-effect-free integration surface for the refinery simulator."""
+
+from .adapters import (
+    DKM_REFINERY_OBSERVATION_SUBJECT,
+    build_derived_observation,
+    build_event_envelope,
+    build_horizon_observation,
+    build_observer_handoff,
+    build_sensor_envelope,
+    build_simulation_catalog,
+    build_simulation_interfaces,
+    build_typed_asset_interface,
+    horizon_subject,
+    hsp_subject,
+    propose_operation,
+)
+from .contracts import (
+    ArtifactRef,
+    AuthorityDecision,
+    EventEnvelope,
+    ExecutionReceipt,
+    InterventionProposal,
+    Observation,
+    ObserverHandoff,
+    SensorEnvelope,
+    TypedAssetCatalog,
+    TypedAssetInterface,
+)
+
+__all__ = [
+    "ArtifactRef",
+    "AuthorityDecision",
+    "DKM_REFINERY_OBSERVATION_SUBJECT",
+    "EventEnvelope",
+    "ExecutionReceipt",
+    "InterventionProposal",
+    "Observation",
+    "ObserverHandoff",
+    "SensorEnvelope",
+    "TypedAssetCatalog",
+    "TypedAssetInterface",
+    "build_derived_observation",
+    "build_event_envelope",
+    "build_horizon_observation",
+    "build_observer_handoff",
+    "build_sensor_envelope",
+    "build_simulation_catalog",
+    "build_simulation_interfaces",
+    "build_typed_asset_interface",
+    "horizon_subject",
+    "hsp_subject",
+    "propose_operation",
+]

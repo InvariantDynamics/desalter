@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "AuthorityDecisionValue": {
+      "enum": [
+        "allow",
+        "deny"
+      ],
+      "title": "AuthorityDecisionValue",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "actor_id": {
+      "minLength": 1,
+      "title": "Actor Id",
+      "type": "string"
+    },
+    "actor_role": {
+      "minLength": 1,
+      "title": "Actor Role",
+      "type": "string"
+    },
+    "decided_at": {
+      "format": "date-time",
+      "title": "Decided At",
+      "type": "string"
+    },
+    "decision": {
+      "$ref": "#/$defs/AuthorityDecisionValue"
+    },
+    "proposal_id": {
+      "minLength": 1,
+      "title": "Proposal Id",
+      "type": "string"
+    },
+    "reasons": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "authority_decision",
+      "default": "authority_decision",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "proposal_id",
+    "decision",
+    "actor_id",
+    "actor_role",
+    "decided_at"
+  ],
+  "title": "AuthorityDecision",
+  "type": "object"
+}

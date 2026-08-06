@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "refinery_sim"
+version = "0.1.0"
+description = "Petrochemical refinery simulator for AI world modeling"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2,<4",
+    "pyarrow>=14",
+    "pydantic>=2.7,<3",
+    "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+nats = ["nats-py>=2.10,<3"]
+
+[project.scripts]
+refinery-sim = "refinery_sim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["refinery_sim*"]
+
+[tool.setuptools.package-data]
+refinery_sim = ["scenarios/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,54 @@
+# Roadmap
+
+## Phase 0 — imported baseline and contract boundary
+
+- Full-refinery simplified dynamics and fault campaign.
+- Reproducible datasets and baseline tests.
+- HSP/Horizon/DKM observation path contracts.
+- Refinery-owned typed physical-asset catalog.
+- Proposal-only interaction semantics.
+
+## Phase 1 — closed-loop pump incident (implemented)
+
+- Add explicit P-101 and backup P-102 dynamics, bearing wear, vibration,
+  temperature, leakage, flow efficiency, and switchover constraints.
+- Separate hidden ground truth from noisy operational observations.
+- Produce the degradation -> inspection -> governed proposal -> simulated
+  intervention -> read-back scenario.
+- Add deterministic fixtures and quantitative success criteria.
+
+Acceptance now covered in tests:
+
+- one flow-conserving P-101/P-102 train with exactly one duty pump;
+- deterministic truth, observations, event IDs, and artifact hashes for a seed;
+- hidden condition truth excluded from operational observations;
+- missing evidence, denial, wrong authority, expiry, or unavailable backup
+  leaves pump state unchanged;
+- approved execution is atomic and idempotent inside the simulator;
+- later observed readback checks pump state, process flow, discharge pressure,
+  and P-102 vibration without claiming that P-101 was repaired.
+- offline verification binds artifact hashes, typed evidence lineage, authority,
+  readback measurements, and thresholds to the packaged scenario configuration.
+
+## Phase 2 — analytical adapters
+
+- Add commit-pinned Structural Observability input/output adapters.
+- Add Horizon inference fixtures and abstention cases.
+- Select a DKM spatial contract authority before implementing MeshFrame export.
+- Add replay comparison and information-gain metrics.
+
+## Phase 3 — observer network
+
+- Add synthetic camera, thermal, and LiDAR artifacts with calibration metadata.
+- Add Quest spatial annotations and inspection-request inputs.
+- Add synthetic UAV sortie packages while active missions remain immutable.
+- Add FieldMind-style bounded JetStream publishing and replay.
+
+## Phase 4 — external governed execution sandbox
+
+- Freeze a canonical TypedWorld physical-resource extension.
+- Replace the local authority fixture with canonical policy and approval
+  integration while preserving expiry, idempotency, and independent readback.
+- Add a MIG-backed simulator-only execution adapter.
+- Keep all real industrial and aircraft control out of scope until separate
+  hardware, regulatory, and safety gates are satisfied.

@@ -1,0 +1,22 @@
+.PHONY: compile contracts demo test validate smoke
+
+compile:
+	uv run python -m compileall -q refinery_sim tests
+
+contracts:
+	uv run --extra dev python -m refinery_sim export-contracts --out schemas
+
+test:
+	uv run --extra dev pytest -q
+
+demo:
+	uv run python -m refinery_sim run-pump-demo --out outputs/pump-demo --approve-simulated-switchover
+	uv run python -m refinery_sim verify-pump-demo --run-dir outputs/pump-demo --report outputs/pump-demo/verification-report.json
+
+smoke:
+	uv run python -m refinery_sim validate-config refinery_sim/scenarios/normal_72h.yaml
+	uv run python -m refinery_sim export-contracts --out schemas --check
+	uv run python -m refinery_sim export-world --scenario refinery_sim/scenarios/normal_72h.yaml --out outputs/refinery-world.json
+	$(MAKE) demo
+
+validate: compile test smoke

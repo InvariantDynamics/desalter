@@ -1,0 +1,37 @@
+name: p101-bearing-degradation
+seed: 4101
+start_at: "2026-08-05T18:00:00Z"
+duration_s: 2400
+dt: 10
+sample_every_s: 30
+degradation_start_s: 300
+proposal_ttl_s: 600
+nominal_flow_kg_s: 100
+feed_temperature_k: 310
+feed_pressure_kpa: 250
+
+pump_train:
+  rated_head_kpa: 620
+  ambient_temperature_k: 298.15
+  p101_initial_bearing_wear: 0.12
+  p101_initial_seal_damage: 0.02
+  p102_initial_bearing_wear: 0.04
+  p102_initial_seal_damage: 0.01
+  wear_rate_per_hour: 0.90
+  seal_damage_rate_per_hour: 0.30
+
+detection:
+  bearing_temperature_k: 344
+  vibration_rms_mm_s: 5.0
+  consecutive_samples: 3
+
+inspection:
+  delay_s: 60
+  min_thermal_delta_k: 45
+  min_abnormal_motion_score: 0.55
+
+recovery:
+  observation_delay_s: 180
+  min_flow_fraction: 0.95
+  min_discharge_pressure_kpa: 840
+  max_vibration_rms_mm_s: 3.0

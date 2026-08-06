@@ -1,0 +1,310 @@
+{
+  "$defs": {
+    "ExecutionClass": {
+      "enum": [
+        "monitor_only",
+        "proposal_only",
+        "approval_required",
+        "forbidden"
+      ],
+      "title": "ExecutionClass",
+      "type": "string"
+    },
+    "InteractionMode": {
+      "enum": [
+        "read",
+        "write",
+        "control",
+        "observe"
+      ],
+      "title": "InteractionMode",
+      "type": "string"
+    },
+    "InteractionProtocol": {
+      "enum": [
+        "http",
+        "nats",
+        "ui"
+      ],
+      "title": "InteractionProtocol",
+      "type": "string"
+    },
+    "SafetyClass": {
+      "enum": [
+        "safe",
+        "guarded",
+        "dangerous"
+      ],
+      "title": "SafetyClass",
+      "type": "string"
+    },
+    "TypedAssetInterface": {
+      "additionalProperties": false,
+      "description": "Refinery-owned physical-asset interface pending a canonical TypedWorld class.",
+      "properties": {
+        "content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "display_name": {
+          "minLength": 1,
+          "title": "Display Name",
+          "type": "string"
+        },
+        "environment": {
+          "minLength": 1,
+          "title": "Environment",
+          "type": "string"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "interface_id": {
+          "minLength": 1,
+          "title": "Interface Id",
+          "type": "string"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "operations": {
+          "items": {
+            "$ref": "#/$defs/TypedOperation"
+          },
+          "title": "Operations",
+          "type": "array"
+        },
+        "provider": {
+          "const": "refinery_sim",
+          "default": "refinery_sim",
+          "title": "Provider",
+          "type": "string"
+        },
+        "resource_class": {
+          "const": "physical_asset",
+          "default": "physical_asset",
+          "title": "Resource Class",
+          "type": "string"
+        },
+        "resource_id": {
+          "minLength": 1,
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "resource_type_id": {
+          "minLength": 1,
+          "title": "Resource Type Id",
+          "type": "string"
+        },
+        "schema_name": {
+          "const": "refinery_typed_asset_interface",
+          "default": "refinery_typed_asset_interface",
+          "title": "Schema Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "version_id": {
+          "minLength": 1,
+          "title": "Version Id",
+          "type": "string"
+        },
+        "world_id": {
+          "minLength": 1,
+          "title": "World Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "interface_id",
+        "world_id",
+        "version_id",
+        "environment",
+        "resource_id",
+        "resource_type_id",
+        "display_name",
+        "operations",
+        "content_hash",
+        "generated_at"
+      ],
+      "title": "TypedAssetInterface",
+      "type": "object"
+    },
+    "TypedOperation": {
+      "additionalProperties": false,
+      "properties": {
+        "capability_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Capability Id"
+        },
+        "contract_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Ref"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "deterministic": {
+          "const": true,
+          "default": true,
+          "title": "Deterministic",
+          "type": "boolean"
+        },
+        "display_name": {
+          "minLength": 1,
+          "title": "Display Name",
+          "type": "string"
+        },
+        "execution_class": {
+          "$ref": "#/$defs/ExecutionClass"
+        },
+        "idempotent": {
+          "title": "Idempotent",
+          "type": "boolean"
+        },
+        "interaction_id": {
+          "minLength": 1,
+          "title": "Interaction Id",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/InteractionMode"
+        },
+        "operation_id": {
+          "minLength": 1,
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "policy_action": {
+          "minLength": 1,
+          "title": "Policy Action",
+          "type": "string"
+        },
+        "protocol": {
+          "$ref": "#/$defs/InteractionProtocol"
+        },
+        "safety": {
+          "$ref": "#/$defs/SafetyClass"
+        }
+      },
+      "required": [
+        "operation_id",
+        "interaction_id",
+        "display_name",
+        "mode",
+        "protocol",
+        "safety",
+        "idempotent",
+        "policy_action",
+        "execution_class"
+      ],
+      "title": "TypedOperation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "content_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "environment": {
+      "minLength": 1,
+      "title": "Environment",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "interface_count": {
+      "minimum": 0,
+      "title": "Interface Count",
+      "type": "integer"
+    },
+    "interfaces": {
+      "items": {
+        "$ref": "#/$defs/TypedAssetInterface"
+      },
+      "title": "Interfaces",
+      "type": "array"
+    },
+    "operation_count": {
+      "minimum": 0,
+      "title": "Operation Count",
+      "type": "integer"
+    },
+    "schema_name": {
+      "const": "refinery_typed_asset_catalog",
+      "default": "refinery_typed_asset_catalog",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "version_id": {
+      "minLength": 1,
+      "title": "Version Id",
+      "type": "string"
+    },
+    "world_id": {
+      "minLength": 1,
+      "title": "World Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "world_id",
+    "version_id",
+    "environment",
+    "interface_count",
+    "operation_count",
+    "content_hash",
+    "generated_at",
+    "interfaces"
+  ],
+  "title": "TypedAssetCatalog",
+  "type": "object"
+}

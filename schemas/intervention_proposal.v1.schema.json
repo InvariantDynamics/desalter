@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "evidence_refs": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "expected_effects": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Expected Effects",
+      "type": "array"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "operation_id": {
+      "minLength": 1,
+      "title": "Operation Id",
+      "type": "string"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "proposal_id": {
+      "minLength": 1,
+      "title": "Proposal Id",
+      "type": "string"
+    },
+    "rationale": {
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "requested_by": {
+      "minLength": 1,
+      "title": "Requested By",
+      "type": "string"
+    },
+    "required_approvals": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Approvals",
+      "type": "array"
+    },
+    "resource_id": {
+      "minLength": 1,
+      "title": "Resource Id",
+      "type": "string"
+    },
+    "risk_statement": {
+      "minLength": 1,
+      "title": "Risk Statement",
+      "type": "string"
+    },
+    "schema_name": {
+      "const": "intervention_proposal",
+      "default": "intervention_proposal",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "state": {
+      "const": "proposed",
+      "default": "proposed",
+      "title": "State",
+      "type": "string"
+    }
+  },
+  "required": [
+    "proposal_id",
+    "resource_id",
+    "operation_id",
+    "requested_by",
+    "rationale",
+    "risk_statement",
+    "created_at",
+    "expires_at"
+  ],
+  "title": "InterventionProposal",
+  "type": "object"
+}

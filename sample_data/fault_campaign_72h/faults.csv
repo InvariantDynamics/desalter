@@ -1,0 +1,11 @@
+fault_id,fault_type,unit,start_s,end_s,severity,description
+F001,Fouling,STEAM_CRACKER,14400.0,43200.0,0.7,Steam cracker coil fouling — reduced heat transfer
+F002,PumpTrip,CDU,21600.0,25200.0,1.0,CDU charge pump trip (1 h outage)
+F003,ValveStiction,FCC,36000.0,72000.0,0.5,FCC catalyst slide valve stiction
+F004,SensorDrift,CDU,54000.0,108000.0,0.6,CDU furnace outlet T transmitter drifting high
+F005,SensorBias,DIESEL_HT,64800.0,93600.0,0.8,Diesel HT feed flow meter biased low 4%
+F006,FeedChange,CDU,86400.0,115200.0,0.5,Crude supply curtailment — 15% feed turndown
+F007,CatalystDecay,FCC,129600.0,172800.0,0.7,FCC catalyst accelerated deactivation (poisoning)
+F008,UtilityLoss,HYDROCRACKER,180000.0,194400.0,0.6,MP steam header pressure loss affecting hydrocracker
+F009,Fouling,CDU,201600.0,230400.0,0.4,CDU preheat train fouling (mild)
+F010,SensorBias,REFORMER,237600.0,252000.0,0.5,Reformer reactor T reading biased high

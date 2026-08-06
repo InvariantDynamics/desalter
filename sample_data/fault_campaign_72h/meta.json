@@ -1,0 +1,1207 @@
+{
+  "package_version": "0.1.0",
+  "dt": 1.0,
+  "sample_every": 60,
+  "sampling_rate_hz": 0.016666666666666666,
+  "pseudo_components": [
+    "LPG",
+    "NAPHTHA",
+    "KEROSENE",
+    "DIESEL",
+    "VGO",
+    "RESID",
+    "FUEL_GAS",
+    "H2",
+    "H2S",
+    "ETHYLENE",
+    "PROPYLENE",
+    "BTX",
+    "COKE"
+  ],
+  "run_config": {
+    "name": "fault_campaign",
+    "duration_s": 259200.0,
+    "dt": 1.0,
+    "sample_every": 60,
+    "seed": 7,
+    "out_dir": "runs/fault_72h",
+    "feed": {
+      "flow": 200.0,
+      "T": 300.0,
+      "P": 500.0,
+      "comp": {
+        "LPG": 0.02,
+        "NAPHTHA": 0.25,
+        "KEROSENE": 0.12,
+        "DIESEL": 0.2,
+        "VGO": 0.25,
+        "RESID": 0.16
+      }
+    },
+    "extra_feeds": {
+      "STEAM": {
+        "flow": 10.0,
+        "T": 520.0,
+        "P": 300.0,
+        "comp": {
+          "FUEL_GAS": 1.0
+        }
+      }
+    },
+    "units": {
+      "CDU": {
+        "type": "CrudeUnit",
+        "params": {
+          "T_furnace_sp": 640.0,
+          "feed_valve": 80.0,
+          "seed": 101
+        }
+      },
+      "FCC": {
+        "type": "FluidCatCracker",
+        "params": {
+          "T_riser_sp": 800.0,
+          "seed": 102
+        }
+      },
+      "HYDROCRACKER": {
+        "type": "Hydrocracker",
+        "params": {
+          "T_bed_sp": 660.0,
+          "seed": 103
+        }
+      },
+      "COKER": {
+        "type": "DelayedCoker",
+        "params": {
+          "cycle_period": 57600.0,
+          "seed": 104
+        }
+      },
+      "NAPHTHA_HT": {
+        "type": "Hydrotreater",
+        "params": {
+          "removal": 0.98,
+          "seed": 105
+        }
+      },
+      "DIESEL_HT": {
+        "type": "Hydrotreater",
+        "params": {
+          "removal": 0.97,
+          "seed": 106
+        }
+      },
+      "REFORMER": {
+        "type": "NaphthaReformer",
+        "params": {
+          "T_sp": 780.0,
+          "seed": 107
+        }
+      },
+      "SULFUR": {
+        "type": "SulfurBlock",
+        "params": {
+          "claus_recovery": 0.95,
+          "seed": 108
+        }
+      },
+      "STEAM_CRACKER": {
+        "type": "SteamCracker",
+        "params": {
+          "T_coil_sp": 1120.0,
+          "seed": 109
+        }
+      },
+      "AROMATICS": {
+        "type": "AromaticsComplex",
+        "params": {
+          "seed": 110
+        }
+      },
+      "POLY_PE": {
+        "type": "Polymerizer",
+        "params": {
+          "product": "PE",
+          "seed": 111
+        }
+      },
+      "POLY_PP": {
+        "type": "Polymerizer",
+        "params": {
+          "product": "PP",
+          "seed": 112
+        }
+      },
+      "NAPHTHA_SPLIT": {
+        "type": "FlowSplitter",
+        "params": {
+          "splits": {
+            "reformer": 0.6,
+            "cracker": 0.4
+          },
+          "seed": 113
+        }
+      },
+      "H2_SPLIT": {
+        "type": "FlowSplitter",
+        "params": {
+          "splits": {
+            "hydrocracker": 0.5,
+            "diesel_ht": 0.25,
+            "naphtha_ht": 0.25
+          },
+          "seed": 114
+        }
+      }
+    },
+    "topology": [
+      [
+        "FEED",
+        "crude",
+        "CDU",
+        "crude_in"
+      ],
+      [
+        "STEAM",
+        "steam",
+        "STEAM_CRACKER",
+        "steam"
+      ],
+      [
+        "CDU",
+        "naphtha",
+        "NAPHTHA_HT",
+        "feed"
+      ],
+      [
+        "NAPHTHA_HT",
+        "product",
+        "NAPHTHA_SPLIT",
+        "feed"
+      ],
+      [
+        "NAPHTHA_SPLIT",
+        "reformer",
+        "REFORMER",
+        "feed"
+      ],
+      [
+        "NAPHTHA_SPLIT",
+        "cracker",
+        "STEAM_CRACKER",
+        "feed"
+      ],
+      [
+        "REFORMER",
+        "reformate",
+        "AROMATICS",
+        "feed"
+      ],
+      [
+        "REFORMER",
+        "h2",
+        "H2_SPLIT",
+        "feed"
+      ],
+      [
+        "H2_SPLIT",
+        "hydrocracker",
+        "HYDROCRACKER",
+        "h2"
+      ],
+      [
+        "H2_SPLIT",
+        "diesel_ht",
+        "DIESEL_HT",
+        "h2"
+      ],
+      [
+        "H2_SPLIT",
+        "naphtha_ht",
+        "NAPHTHA_HT",
+        "h2"
+      ],
+      [
+        "CDU",
+        "diesel",
+        "DIESEL_HT",
+        "feed"
+      ],
+      [
+        "COKER",
+        "lcgo",
+        "DIESEL_HT",
+        "feed"
+      ],
+      [
+        "CDU",
+        "lvgo",
+        "FCC",
+        "feed"
+      ],
+      [
+        "CDU",
+        "hvgo",
+        "HYDROCRACKER",
+        "feed"
+      ],
+      [
+        "CDU",
+        "resid",
+        "COKER",
+        "feed"
+      ],
+      [
+        "STEAM_CRACKER",
+        "ethylene",
+        "POLY_PE",
+        "feed"
+      ],
+      [
+        "STEAM_CRACKER",
+        "propylene",
+        "POLY_PP",
+        "feed"
+      ],
+      [
+        "STEAM_CRACKER",
+        "pygas",
+        "AROMATICS",
+        "pygas"
+      ],
+      [
+        "NAPHTHA_HT",
+        "offgas",
+        "SULFUR",
+        "feed"
+      ],
+      [
+        "DIESEL_HT",
+        "offgas",
+        "SULFUR",
+        "feed"
+      ]
+    ],
+    "control_loops": [
+      {
+        "name": "cdu_furnace_tc",
+        "unit": "CDU",
+        "measurement": "FURNACE.T.01",
+        "actuator": "FURNACE.SP.01",
+        "setpoint": 640.0,
+        "kp": 2.0,
+        "ki": 0.05,
+        "kd": 0.5,
+        "output_limits": [
+          600.0,
+          680.0
+        ]
+      },
+      {
+        "name": "cdu_feed_fc",
+        "unit": "CDU",
+        "measurement": "FEED.FLOW.01",
+        "actuator": "FEED.VALVE.01",
+        "setpoint": 200.0,
+        "kp": 0.1,
+        "ki": 0.002,
+        "kd": 0.0,
+        "output_limits": [
+          0.0,
+          100.0
+        ]
+      },
+      {
+        "name": "fcc_riser_tc",
+        "unit": "FCC",
+        "measurement": "REACTOR.T.01",
+        "actuator": "REACTOR.SP.01",
+        "setpoint": 800.0,
+        "kp": 2.5,
+        "ki": 0.08,
+        "kd": 0.2,
+        "output_limits": [
+          760.0,
+          840.0
+        ]
+      },
+      {
+        "name": "sc_coil_tc",
+        "unit": "STEAM_CRACKER",
+        "measurement": "COIL.T.01",
+        "actuator": "COIL.SP.01",
+        "setpoint": 1120.0,
+        "kp": 2.0,
+        "ki": 0.05,
+        "kd": 0.5,
+        "output_limits": [
+          1050.0,
+          1180.0
+        ]
+      }
+    ],
+    "faults": [
+      {
+        "id": "F001",
+        "fault_type": "Fouling",
+        "unit": "STEAM_CRACKER",
+        "start": 14400.0,
+        "end": 43200.0,
+        "severity": 0.7,
+        "description": "Steam cracker coil fouling \u2014 reduced heat transfer",
+        "labels": {}
+      },
+      {
+        "id": "F002",
+        "fault_type": "PumpTrip",
+        "unit": "CDU",
+        "start": 21600.0,
+        "end": 25200.0,
+        "severity": 1.0,
+        "description": "CDU charge pump trip (1 h outage)",
+        "labels": {}
+      },
+      {
+        "id": "F003",
+        "fault_type": "ValveStiction",
+        "unit": "FCC",
+        "start": 36000.0,
+        "end": 72000.0,
+        "severity": 0.5,
+        "description": "FCC catalyst slide valve stiction",
+        "labels": {
+          "valve": "CAT.V.01"
+        }
+      },
+      {
+        "id": "F004",
+        "fault_type": "SensorDrift",
+        "unit": "CDU",
+        "start": 54000.0,
+        "end": 108000.0,
+        "severity": 0.6,
+        "description": "CDU furnace outlet T transmitter drifting high",
+        "labels": {
+          "rate_per_hour": 0.015,
+          "direction": 1.0,
+          "tag": "FURNACE.T.01"
+        }
+      },
+      {
+        "id": "F005",
+        "fault_type": "SensorBias",
+        "unit": "DIESEL_HT",
+        "start": 64800.0,
+        "end": 93600.0,
+        "severity": 0.8,
+        "description": "Diesel HT feed flow meter biased low 4%",
+        "labels": {
+          "bias_fraction": -0.04,
+          "tag": "FEED.FLOW.01"
+        }
+      },
+      {
+        "id": "F006",
+        "fault_type": "FeedChange",
+        "unit": "CDU",
+        "start": 86400.0,
+        "end": 115200.0,
+        "severity": 0.5,
+        "description": "Crude supply curtailment \u2014 15% feed turndown",
+        "labels": {
+          "flow_factor": 0.85
+        }
+      },
+      {
+        "id": "F007",
+        "fault_type": "CatalystDecay",
+        "unit": "FCC",
+        "start": 129600.0,
+        "end": 172800.0,
+        "severity": 0.7,
+        "description": "FCC catalyst accelerated deactivation (poisoning)",
+        "labels": {
+          "decay_rate_multiplier": 6.0
+        }
+      },
+      {
+        "id": "F008",
+        "fault_type": "UtilityLoss",
+        "unit": "HYDROCRACKER",
+        "start": 180000.0,
+        "end": 194400.0,
+        "severity": 0.6,
+        "description": "MP steam header pressure loss affecting hydrocracker",
+        "labels": {
+          "utility": "steam"
+        }
+      },
+      {
+        "id": "F009",
+        "fault_type": "Fouling",
+        "unit": "CDU",
+        "start": 201600.0,
+        "end": 230400.0,
+        "severity": 0.4,
+        "description": "CDU preheat train fouling (mild)",
+        "labels": {}
+      },
+      {
+        "id": "F010",
+        "fault_type": "SensorBias",
+        "unit": "REFORMER",
+        "start": 237600.0,
+        "end": 252000.0,
+        "severity": 0.5,
+        "description": "Reformer reactor T reading biased high",
+        "labels": {
+          "bias_fraction": 0.03,
+          "tag": "REACTOR.T.01"
+        }
+      }
+    ]
+  },
+  "tags": {
+    "CDU.FURNACE.T.01": {
+      "unit_id": "CDU",
+      "kind": "sensor",
+      "description": "CDU temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "CDU.FEED.FLOW.01": {
+      "unit_id": "CDU",
+      "kind": "sensor",
+      "description": "CDU flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "CDU.FEED.P.01": {
+      "unit_id": "CDU",
+      "kind": "sensor",
+      "description": "CDU pressure",
+      "engineering_units": "kPa",
+      "expected_range": [
+        50.0,
+        6000.0
+      ]
+    },
+    "CDU.FURNACE.SP.01": {
+      "unit_id": "CDU",
+      "kind": "setpoint",
+      "description": "CDU setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "CDU.FEED.VALVE.01": {
+      "unit_id": "CDU",
+      "kind": "actuator",
+      "description": "CDU valve position",
+      "engineering_units": "%",
+      "expected_range": [
+        -1.0,
+        101.0
+      ]
+    },
+    "COKER.DRUM.T.01": {
+      "unit_id": "COKER",
+      "kind": "sensor",
+      "description": "COKER temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "COKER.COIL.T.01": {
+      "unit_id": "COKER",
+      "kind": "sensor",
+      "description": "COKER temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "COKER.FEED.FLOW.01": {
+      "unit_id": "COKER",
+      "kind": "sensor",
+      "description": "COKER flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "COKER.DRUM.LEVEL.01": {
+      "unit_id": "COKER",
+      "kind": "sensor",
+      "description": "COKER level",
+      "engineering_units": "%",
+      "expected_range": [
+        -1.0,
+        101.0
+      ]
+    },
+    "COKER.DRUM.SP.01": {
+      "unit_id": "COKER",
+      "kind": "setpoint",
+      "description": "COKER setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "COKER.CYCLE.PERIOD.01": {
+      "unit_id": "COKER",
+      "kind": "actuator",
+      "description": "COKER cycle period",
+      "engineering_units": "s",
+      "expected_range": [
+        0.0,
+        1000000.0
+      ]
+    },
+    "FCC.REACTOR.T.01": {
+      "unit_id": "FCC",
+      "kind": "sensor",
+      "description": "FCC temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "FCC.REGEN.T.01": {
+      "unit_id": "FCC",
+      "kind": "sensor",
+      "description": "FCC temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "FCC.FEED.FLOW.01": {
+      "unit_id": "FCC",
+      "kind": "sensor",
+      "description": "FCC flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "FCC.CAT.ACT.01": {
+      "unit_id": "FCC",
+      "kind": "sensor",
+      "description": "FCC catalyst activity",
+      "engineering_units": "-",
+      "expected_range": [
+        -0.01,
+        1.01
+      ]
+    },
+    "FCC.REACTOR.CONV.01": {
+      "unit_id": "FCC",
+      "kind": "sensor",
+      "description": "FCC conversion",
+      "engineering_units": "-",
+      "expected_range": [
+        -0.01,
+        1.01
+      ]
+    },
+    "FCC.REACTOR.SP.01": {
+      "unit_id": "FCC",
+      "kind": "setpoint",
+      "description": "FCC setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "FCC.CATOIL.SP.01": {
+      "unit_id": "FCC",
+      "kind": "setpoint",
+      "description": "FCC setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "AROMATICS.FEED.FLOW.01": {
+      "unit_id": "AROMATICS",
+      "kind": "sensor",
+      "description": "AROMATICS flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "AROMATICS.BTX.FLOW.01": {
+      "unit_id": "AROMATICS",
+      "kind": "sensor",
+      "description": "AROMATICS flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "AROMATICS.COL.T.01": {
+      "unit_id": "AROMATICS",
+      "kind": "sensor",
+      "description": "AROMATICS temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "AROMATICS.SPLIT.BENZENE.01": {
+      "unit_id": "AROMATICS",
+      "kind": "actuator",
+      "description": "AROMATICS split fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "AROMATICS.SPLIT.TOLUENE.01": {
+      "unit_id": "AROMATICS",
+      "kind": "actuator",
+      "description": "AROMATICS split fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "AROMATICS.SPLIT.XYLENE.01": {
+      "unit_id": "AROMATICS",
+      "kind": "actuator",
+      "description": "AROMATICS split fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "DIESEL_HT.REACTOR.T.01": {
+      "unit_id": "DIESEL_HT",
+      "kind": "sensor",
+      "description": "DIESEL_HT temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "DIESEL_HT.FEED.FLOW.01": {
+      "unit_id": "DIESEL_HT",
+      "kind": "sensor",
+      "description": "DIESEL_HT flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "DIESEL_HT.H2.FLOW.01": {
+      "unit_id": "DIESEL_HT",
+      "kind": "sensor",
+      "description": "DIESEL_HT flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "DIESEL_HT.OFFGAS.H2S.01": {
+      "unit_id": "DIESEL_HT",
+      "kind": "sensor",
+      "description": "DIESEL_HT H2S flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "DIESEL_HT.REACTOR.SP.01": {
+      "unit_id": "DIESEL_HT",
+      "kind": "setpoint",
+      "description": "DIESEL_HT setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "H2_SPLIT.FEED.FLOW.01": {
+      "unit_id": "H2_SPLIT",
+      "kind": "sensor",
+      "description": "H2_SPLIT flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "H2_SPLIT.SPLIT.HYDROCRACKER.01": {
+      "unit_id": "H2_SPLIT",
+      "kind": "actuator",
+      "description": "H2_SPLIT split fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "H2_SPLIT.SPLIT.DIESEL_HT.01": {
+      "unit_id": "H2_SPLIT",
+      "kind": "actuator",
+      "description": "H2_SPLIT split fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "H2_SPLIT.SPLIT.NAPHTHA_HT.01": {
+      "unit_id": "H2_SPLIT",
+      "kind": "actuator",
+      "description": "H2_SPLIT split fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "HYDROCRACKER.REACTOR.T.01": {
+      "unit_id": "HYDROCRACKER",
+      "kind": "sensor",
+      "description": "HYDROCRACKER temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "HYDROCRACKER.FEED.FLOW.01": {
+      "unit_id": "HYDROCRACKER",
+      "kind": "sensor",
+      "description": "HYDROCRACKER flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "HYDROCRACKER.H2.FLOW.01": {
+      "unit_id": "HYDROCRACKER",
+      "kind": "sensor",
+      "description": "HYDROCRACKER flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "HYDROCRACKER.REACTOR.CONV.01": {
+      "unit_id": "HYDROCRACKER",
+      "kind": "sensor",
+      "description": "HYDROCRACKER conversion",
+      "engineering_units": "-",
+      "expected_range": [
+        -0.01,
+        1.01
+      ]
+    },
+    "HYDROCRACKER.REACTOR.P.01": {
+      "unit_id": "HYDROCRACKER",
+      "kind": "sensor",
+      "description": "HYDROCRACKER pressure",
+      "engineering_units": "kPa",
+      "expected_range": [
+        50.0,
+        6000.0
+      ]
+    },
+    "HYDROCRACKER.REACTOR.SP.01": {
+      "unit_id": "HYDROCRACKER",
+      "kind": "setpoint",
+      "description": "HYDROCRACKER setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "NAPHTHA_HT.REACTOR.T.01": {
+      "unit_id": "NAPHTHA_HT",
+      "kind": "sensor",
+      "description": "NAPHTHA_HT temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "NAPHTHA_HT.FEED.FLOW.01": {
+      "unit_id": "NAPHTHA_HT",
+      "kind": "sensor",
+      "description": "NAPHTHA_HT flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "NAPHTHA_HT.H2.FLOW.01": {
+      "unit_id": "NAPHTHA_HT",
+      "kind": "sensor",
+      "description": "NAPHTHA_HT flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "NAPHTHA_HT.OFFGAS.H2S.01": {
+      "unit_id": "NAPHTHA_HT",
+      "kind": "sensor",
+      "description": "NAPHTHA_HT H2S flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "NAPHTHA_HT.REACTOR.SP.01": {
+      "unit_id": "NAPHTHA_HT",
+      "kind": "setpoint",
+      "description": "NAPHTHA_HT setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "NAPHTHA_SPLIT.FEED.FLOW.01": {
+      "unit_id": "NAPHTHA_SPLIT",
+      "kind": "sensor",
+      "description": "NAPHTHA_SPLIT flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "NAPHTHA_SPLIT.SPLIT.REFORMER.01": {
+      "unit_id": "NAPHTHA_SPLIT",
+      "kind": "actuator",
+      "description": "NAPHTHA_SPLIT split fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "NAPHTHA_SPLIT.SPLIT.CRACKER.01": {
+      "unit_id": "NAPHTHA_SPLIT",
+      "kind": "actuator",
+      "description": "NAPHTHA_SPLIT split fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "POLY_PE.REACTOR.T.01": {
+      "unit_id": "POLY_PE",
+      "kind": "sensor",
+      "description": "POLY_PE temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "POLY_PE.FEED.FLOW.01": {
+      "unit_id": "POLY_PE",
+      "kind": "sensor",
+      "description": "POLY_PE flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "POLY_PE.REACTOR.CONV.01": {
+      "unit_id": "POLY_PE",
+      "kind": "sensor",
+      "description": "POLY_PE conversion",
+      "engineering_units": "-",
+      "expected_range": [
+        -0.01,
+        1.01
+      ]
+    },
+    "POLY_PE.REACTOR.P.01": {
+      "unit_id": "POLY_PE",
+      "kind": "sensor",
+      "description": "POLY_PE pressure",
+      "engineering_units": "kPa",
+      "expected_range": [
+        50.0,
+        6000.0
+      ]
+    },
+    "POLY_PE.REACTOR.SP.01": {
+      "unit_id": "POLY_PE",
+      "kind": "setpoint",
+      "description": "POLY_PE setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "POLY_PE.CAT.FLOW.01": {
+      "unit_id": "POLY_PE",
+      "kind": "actuator",
+      "description": "POLY_PE flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "POLY_PP.REACTOR.T.01": {
+      "unit_id": "POLY_PP",
+      "kind": "sensor",
+      "description": "POLY_PP temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "POLY_PP.FEED.FLOW.01": {
+      "unit_id": "POLY_PP",
+      "kind": "sensor",
+      "description": "POLY_PP flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "POLY_PP.REACTOR.CONV.01": {
+      "unit_id": "POLY_PP",
+      "kind": "sensor",
+      "description": "POLY_PP conversion",
+      "engineering_units": "-",
+      "expected_range": [
+        -0.01,
+        1.01
+      ]
+    },
+    "POLY_PP.REACTOR.P.01": {
+      "unit_id": "POLY_PP",
+      "kind": "sensor",
+      "description": "POLY_PP pressure",
+      "engineering_units": "kPa",
+      "expected_range": [
+        50.0,
+        6000.0
+      ]
+    },
+    "POLY_PP.REACTOR.SP.01": {
+      "unit_id": "POLY_PP",
+      "kind": "setpoint",
+      "description": "POLY_PP setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "POLY_PP.CAT.FLOW.01": {
+      "unit_id": "POLY_PP",
+      "kind": "actuator",
+      "description": "POLY_PP flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "REFORMER.REACTOR.T.01": {
+      "unit_id": "REFORMER",
+      "kind": "sensor",
+      "description": "REFORMER temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "REFORMER.FEED.FLOW.01": {
+      "unit_id": "REFORMER",
+      "kind": "sensor",
+      "description": "REFORMER flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "REFORMER.H2.FLOW.01": {
+      "unit_id": "REFORMER",
+      "kind": "sensor",
+      "description": "REFORMER flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "REFORMER.REACTOR.SP.01": {
+      "unit_id": "REFORMER",
+      "kind": "setpoint",
+      "description": "REFORMER setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "STEAM_CRACKER.COIL.T.01": {
+      "unit_id": "STEAM_CRACKER",
+      "kind": "sensor",
+      "description": "STEAM_CRACKER temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "STEAM_CRACKER.FEED.FLOW.01": {
+      "unit_id": "STEAM_CRACKER",
+      "kind": "sensor",
+      "description": "STEAM_CRACKER flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "STEAM_CRACKER.C2.FLOW.01": {
+      "unit_id": "STEAM_CRACKER",
+      "kind": "sensor",
+      "description": "STEAM_CRACKER flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "STEAM_CRACKER.COIL.SP.01": {
+      "unit_id": "STEAM_CRACKER",
+      "kind": "setpoint",
+      "description": "STEAM_CRACKER setpoint",
+      "engineering_units": "",
+      "expected_range": [
+        0.0,
+        2000.0
+      ]
+    },
+    "STEAM_CRACKER.STEAM.RATIO.01": {
+      "unit_id": "STEAM_CRACKER",
+      "kind": "actuator",
+      "description": "STEAM_CRACKER ratio",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        5.0
+      ]
+    },
+    "SULFUR.REACTOR.T.01": {
+      "unit_id": "SULFUR",
+      "kind": "sensor",
+      "description": "SULFUR temperature",
+      "engineering_units": "K",
+      "expected_range": [
+        250.0,
+        1200.0
+      ]
+    },
+    "SULFUR.FEED.FLOW.01": {
+      "unit_id": "SULFUR",
+      "kind": "sensor",
+      "description": "SULFUR flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "SULFUR.SULFUR.FLOW.01": {
+      "unit_id": "SULFUR",
+      "kind": "sensor",
+      "description": "SULFUR flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "SULFUR.EMISSION.H2S.01": {
+      "unit_id": "SULFUR",
+      "kind": "sensor",
+      "description": "SULFUR H2S flow",
+      "engineering_units": "kg/s",
+      "expected_range": [
+        -0.05,
+        500.0
+      ]
+    },
+    "SULFUR.CLAUS.RECOVERY.01": {
+      "unit_id": "SULFUR",
+      "kind": "actuator",
+      "description": "SULFUR recovery fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "SULFUR.TGTU.RECOVERY.01": {
+      "unit_id": "SULFUR",
+      "kind": "actuator",
+      "description": "SULFUR recovery fraction",
+      "engineering_units": "-",
+      "expected_range": [
+        0.0,
+        1.0
+      ]
+    }
+  }
+}

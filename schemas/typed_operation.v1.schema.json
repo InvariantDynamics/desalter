@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "ExecutionClass": {
+      "enum": [
+        "monitor_only",
+        "proposal_only",
+        "approval_required",
+        "forbidden"
+      ],
+      "title": "ExecutionClass",
+      "type": "string"
+    },
+    "InteractionMode": {
+      "enum": [
+        "read",
+        "write",
+        "control",
+        "observe"
+      ],
+      "title": "InteractionMode",
+      "type": "string"
+    },
+    "InteractionProtocol": {
+      "enum": [
+        "http",
+        "nats",
+        "ui"
+      ],
+      "title": "InteractionProtocol",
+      "type": "string"
+    },
+    "SafetyClass": {
+      "enum": [
+        "safe",
+        "guarded",
+        "dangerous"
+      ],
+      "title": "SafetyClass",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "capability_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Capability Id"
+    },
+    "contract_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Contract Ref"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "deterministic": {
+      "const": true,
+      "default": true,
+      "title": "Deterministic",
+      "type": "boolean"
+    },
+    "display_name": {
+      "minLength": 1,
+      "title": "Display Name",
+      "type": "string"
+    },
+    "execution_class": {
+      "$ref": "#/$defs/ExecutionClass"
+    },
+    "idempotent": {
+      "title": "Idempotent",
+      "type": "boolean"
+    },
+    "interaction_id": {
+      "minLength": 1,
+      "title": "Interaction Id",
+      "type": "string"
+    },
+    "mode": {
+      "$ref": "#/$defs/InteractionMode"
+    },
+    "operation_id": {
+      "minLength": 1,
+      "title": "Operation Id",
+      "type": "string"
+    },
+    "policy_action": {
+      "minLength": 1,
+      "title": "Policy Action",
+      "type": "string"
+    },
+    "protocol": {
+      "$ref": "#/$defs/InteractionProtocol"
+    },
+    "safety": {
+      "$ref": "#/$defs/SafetyClass"
+    }
+  },
+  "required": [
+    "operation_id",
+    "interaction_id",
+    "display_name",
+    "mode",
+    "protocol",
+    "safety",
+    "idempotent",
+    "policy_action",
+    "execution_class"
+  ],
+  "title": "TypedOperation",
+  "type": "object"
+}
