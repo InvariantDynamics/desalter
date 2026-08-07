@@ -1,0 +1,102 @@
+{
+  "$defs": {
+    "DcsAlarmDirection": {
+      "enum": [
+        "high",
+        "high_high",
+        "low",
+        "low_low"
+      ],
+      "title": "DcsAlarmDirection",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "alarm_id": {
+      "minLength": 1,
+      "title": "Alarm Id",
+      "type": "string"
+    },
+    "deadband": {
+      "default": 0.0,
+      "minimum": 0,
+      "title": "Deadband",
+      "type": "number"
+    },
+    "direction": {
+      "$ref": "#/$defs/DcsAlarmDirection"
+    },
+    "display_name": {
+      "minLength": 1,
+      "title": "Display Name",
+      "type": "string"
+    },
+    "enabled_when_tag_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Enabled When Tag Id"
+    },
+    "enabled_when_value": {
+      "default": true,
+      "title": "Enabled When Value",
+      "type": "boolean"
+    },
+    "on_delay_s": {
+      "default": 0.0,
+      "minimum": 0,
+      "title": "On Delay S",
+      "type": "number"
+    },
+    "operator_response": {
+      "minLength": 1,
+      "title": "Operator Response",
+      "type": "string"
+    },
+    "priority": {
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Priority",
+      "type": "integer"
+    },
+    "schema_name": {
+      "const": "dcs_alarm_definition",
+      "default": "dcs_alarm_definition",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "tag_id": {
+      "minLength": 1,
+      "title": "Tag Id",
+      "type": "string"
+    },
+    "threshold": {
+      "title": "Threshold",
+      "type": "number"
+    }
+  },
+  "required": [
+    "alarm_id",
+    "tag_id",
+    "display_name",
+    "direction",
+    "threshold",
+    "priority",
+    "operator_response"
+  ],
+  "title": "DcsAlarmDefinition",
+  "type": "object"
+}

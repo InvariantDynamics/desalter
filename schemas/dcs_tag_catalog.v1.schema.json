@@ -1,0 +1,201 @@
+{
+  "$defs": {
+    "DcsDataType": {
+      "enum": [
+        "float",
+        "boolean",
+        "string"
+      ],
+      "title": "DcsDataType",
+      "type": "string"
+    },
+    "DcsTagDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "minLength": 1,
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "data_type": {
+          "$ref": "#/$defs/DcsDataType"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "display_name": {
+          "minLength": 1,
+          "title": "Display Name",
+          "type": "string"
+        },
+        "engineering_unit": {
+          "title": "Engineering Unit",
+          "type": "string"
+        },
+        "expected_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Max"
+        },
+        "expected_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Min"
+        },
+        "historian_enabled": {
+          "default": true,
+          "title": "Historian Enabled",
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/DcsTagKind"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "scan_period_s": {
+          "exclusiveMinimum": 0,
+          "title": "Scan Period S",
+          "type": "number"
+        },
+        "schema_name": {
+          "const": "dcs_tag_definition",
+          "default": "dcs_tag_definition",
+          "title": "Schema Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "source_measurement": {
+          "minLength": 1,
+          "title": "Source Measurement",
+          "type": "string"
+        },
+        "tag_id": {
+          "minLength": 1,
+          "title": "Tag Id",
+          "type": "string"
+        },
+        "write_policy": {
+          "$ref": "#/$defs/DcsWritePolicy",
+          "default": "read_only"
+        }
+      },
+      "required": [
+        "tag_id",
+        "asset_id",
+        "source_measurement",
+        "display_name",
+        "kind",
+        "data_type",
+        "engineering_unit",
+        "scan_period_s",
+        "description"
+      ],
+      "title": "DcsTagDefinition",
+      "type": "object"
+    },
+    "DcsTagKind": {
+      "enum": [
+        "process_value",
+        "setpoint",
+        "controller_output",
+        "mode",
+        "status",
+        "calculated"
+      ],
+      "title": "DcsTagKind",
+      "type": "string"
+    },
+    "DcsWritePolicy": {
+      "enum": [
+        "read_only",
+        "proposal_only",
+        "simulator_internal"
+      ],
+      "title": "DcsWritePolicy",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "content_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "environment": {
+      "const": "simulation",
+      "default": "simulation",
+      "title": "Environment",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "schema_name": {
+      "const": "dcs_tag_catalog",
+      "default": "dcs_tag_catalog",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "tag_count": {
+      "minimum": 0,
+      "title": "Tag Count",
+      "type": "integer"
+    },
+    "tags": {
+      "items": {
+        "$ref": "#/$defs/DcsTagDefinition"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "world_id": {
+      "minLength": 1,
+      "title": "World Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "world_id",
+    "generated_at",
+    "tag_count",
+    "content_hash",
+    "tags"
+  ],
+  "title": "DcsTagCatalog",
+  "type": "object"
+}

@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "DcsSequenceKind": {
+      "enum": [
+        "alarm",
+        "observation",
+        "proposal",
+        "authority",
+        "execution",
+        "readback"
+      ],
+      "title": "DcsSequenceKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/DcsSequenceKind"
+    },
+    "message": {
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "priority": {
+      "anyOf": [
+        {
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Priority"
+    },
+    "references": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "References",
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "dcs_sequence_event",
+      "default": "dcs_sequence_event",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sim_time_s": {
+      "minimum": 0,
+      "title": "Sim Time S",
+      "type": "number"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "kind",
+    "observed_at",
+    "sim_time_s",
+    "source_id",
+    "message"
+  ],
+  "title": "DcsSequenceEvent",
+  "type": "object"
+}

@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Refinery DCS Operator Console</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071016;
+      --panel: #0c171f;
+      --panel-2: #101e27;
+      --line: #253640;
+      --line-strong: #3a505c;
+      --text: #d7e1e5;
+      --muted: #81949e;
+      --cyan: #56c7d9;
+      --green: #58c48d;
+      --amber: #e1b14a;
+      --red: #ef665f;
+      --blue: #78a9ff;
+      --purple: #b69cff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+    }
+    button, input { font: inherit; }
+    button {
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background: #14242e;
+      color: var(--text);
+      min-height: 32px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--cyan); }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .topbar {
+      min-height: 58px;
+      padding: 9px 18px;
+      border-bottom: 1px solid var(--line-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #09141b;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--cyan);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font: 700 13px var(--mono);
+    }
+    .brand h1 { margin: 0; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 11px; letter-spacing: .06em; }
+    .header-status { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .status-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--muted);
+      font: 600 10px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .status-label strong { color: var(--text); font-weight: 650; }
+    .status-label.locked { border-color: #745e2b; color: var(--amber); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px #183d2c; }
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      border-bottom: 1px solid var(--line);
+      background: #0a151c;
+    }
+    .telemetry-item { padding: 10px 14px; border-right: 1px solid var(--line); min-width: 0; }
+    .telemetry-item:last-child { border-right: 0; }
+    .telemetry-item span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+    .telemetry-item strong { display: block; margin-top: 4px; font: 650 13px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .layout {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 10px;
+      padding: 10px;
+      padding-bottom: 88px;
+    }
+    .panel { background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+    .panel-header {
+      min-height: 38px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      background: #0e1b23;
+    }
+    .panel-header h2 { margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .panel-header .panel-meta {
+      min-width: 0;
+      overflow: hidden;
+      color: var(--muted);
+      font: 10px var(--mono);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .alarm-panel { grid-column: 1 / -1; }
+    .alarm-banner { border-left: 4px solid var(--green); }
+    .alarm-banner.has-alarm { border-left-color: var(--red); }
+    .alarm-summary { display: flex; align-items: center; gap: 12px; }
+    .alarm-count { font: 700 15px var(--mono); color: var(--green); }
+    .has-alarm .alarm-count { color: var(--red); }
+    .alarm-table-wrap { overflow-x: auto; max-height: 158px; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 7px 10px;
+      text-align: left;
+      color: var(--muted);
+      font: 600 9px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td { padding: 7px 10px; border-bottom: 1px solid #172831; vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    .priority { width: 28px; height: 21px; display: inline-grid; place-items: center; font: 700 10px var(--mono); border: 1px solid; }
+    .priority.p1 { color: var(--red); border-color: #8a3e3a; background: #2b1718; }
+    .priority.p2 { color: var(--amber); border-color: #755d2d; background: #2a2517; }
+    .empty-row { color: var(--muted); padding: 14px 12px; }
+    .process-panel { grid-column: span 8; }
+    .side-panel { grid-column: span 4; }
+    .process-board { padding: 12px; min-height: 330px; }
+    .process-svg { width: 100%; height: 245px; display: block; }
+    .process-svg .pipe { fill: none; stroke: #40535d; stroke-width: 8; stroke-linecap: square; }
+    .process-svg .pipe.active { stroke: var(--cyan); }
+    .process-svg .pump-body { fill: #12242d; stroke: #526874; stroke-width: 2; }
+    .process-svg .pump-impeller { fill: none; stroke: #526874; stroke-width: 4; }
+    .process-svg .pump.running .pump-body { stroke: var(--green); fill: #102a21; }
+    .process-svg .pump.running .pump-impeller { stroke: var(--green); }
+    .process-svg .pump.alarm .pump-body { stroke: var(--red); fill: #2a181a; }
+    .process-svg text { fill: var(--text); font-family: var(--mono); }
+    .process-svg .small { fill: var(--muted); font-size: 11px; }
+    .process-svg .value { fill: var(--cyan); font-size: 13px; font-weight: 700; }
+    .readout-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+    .readout { padding: 9px 10px; border-right: 1px solid var(--line); }
+    .readout:last-child { border-right: 0; }
+    .readout span { display: block; color: var(--muted); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+    .readout strong { display: block; margin-top: 4px; font: 650 14px var(--mono); color: var(--cyan); }
+    .faceplates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+    .faceplate { border: 1px solid var(--line); background: var(--panel-2); }
+    .faceplate-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 9px; border-bottom: 1px solid var(--line); }
+    .faceplate-head strong { font: 700 12px var(--mono); }
+    .run-state { color: var(--muted); font: 700 9px var(--mono); }
+    .run-state.running { color: var(--green); }
+    .faceplate dl { margin: 0; }
+    .faceplate dl div { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 6px 9px; border-bottom: 1px solid #1b2b34; }
+    .faceplate dl div:last-child { border-bottom: 0; }
+    .faceplate dt { color: var(--muted); font-size: 10px; }
+    .faceplate dd { margin: 0; font: 650 10px var(--mono); }
+    .governance { margin: 0 10px 10px; border: 1px solid #5f512c; background: #211e14; }
+    .governance-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 9px; border-bottom: 1px solid #5f512c; }
+    .governance-head strong { color: var(--amber); font-size: 11px; }
+    .governance-body { padding: 9px; color: #c4b681; font-size: 10px; line-height: 1.5; }
+    .command-lock { width: 100%; margin-top: 8px; border-color: #5f512c; color: var(--amber); background: #171710; cursor: not-allowed; }
+    .trends-panel { grid-column: span 8; }
+    .soe-panel { grid-column: span 4; }
+    .trend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+    .trend { min-width: 0; background: var(--panel); padding: 8px; }
+    .trend-title { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .trend-title strong { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+    .trend-legend { display: flex; gap: 8px; color: var(--muted); font: 9px var(--mono); }
+    .legend-dot { display: inline-block; width: 7px; height: 7px; margin-right: 3px; }
+    .trend svg { width: 100%; height: 150px; display: block; }
+    .soe-wrap { max-height: 365px; overflow: auto; }
+    .soe-time { font: 10px var(--mono); color: var(--cyan); white-space: nowrap; }
+    .soe-kind { color: var(--muted); font: 600 9px var(--mono); text-transform: uppercase; }
+    .soe-message { font-size: 10px; line-height: 1.35; }
+    .timeline {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      min-height: 76px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--line-strong);
+      background: #09141bee;
+      backdrop-filter: blur(8px);
+      display: grid;
+      grid-template-columns: auto minmax(180px, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      z-index: 20;
+    }
+    .timeline-controls { display: flex; gap: 6px; }
+    .timeline-range { min-width: 0; }
+    .timeline-range input { width: 100%; accent-color: var(--cyan); }
+    .timeline-labels { display: flex; justify-content: space-between; margin-top: 3px; color: var(--muted); font: 9px var(--mono); }
+    .timeline-current { text-align: right; min-width: 180px; }
+    .timeline-current strong { display: block; font: 700 13px var(--mono); color: var(--cyan); }
+    .timeline-current span { color: var(--muted); font: 9px var(--mono); }
+    @media (max-width: 1050px) {
+      .telemetry-strip { grid-template-columns: repeat(3, 1fr); }
+      .telemetry-item:nth-child(3) { border-right: 0; }
+      .telemetry-item:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+      .process-panel, .side-panel, .trends-panel, .soe-panel { grid-column: 1 / -1; }
+    }
+    @media (max-width: 680px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .header-status { justify-content: flex-start; }
+      .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+      .telemetry-item:nth-child(n) { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .telemetry-item:nth-child(even) { border-right: 0; }
+      .trend-grid, .faceplates { grid-template-columns: 1fr; }
+      .readout-grid { grid-template-columns: repeat(2, 1fr); }
+      .readout:nth-child(2) { border-right: 0; }
+      .readout:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .timeline { grid-template-columns: 1fr; gap: 7px; }
+      .timeline-current { text-align: left; min-width: 0; }
+      .layout { padding-bottom: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">RS</div>
+      <div>
+        <h1>Refinery DCS Operator Console</h1>
+        <p>Pump Train 01 · Training and Integration Environment</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="status-label"><span class="dot"></span><strong id="scanQuality">Good</strong> scan quality</div>
+      <div class="status-label"><strong>Simulation</strong> environment</div>
+      <div class="status-label locked">Read-only · no network control</div>
+    </div>
+  </header>
+
+  <section class="telemetry-strip" aria-label="Current operator context">
+    <div class="telemetry-item"><span>Scenario</span><strong id="scenarioName">—</strong></div>
+    <div class="telemetry-item"><span>Replay position</span><strong id="replayPosition">—</strong></div>
+    <div class="telemetry-item"><span>Authority state</span><strong id="authorityState">—</strong></div>
+    <div class="telemetry-item"><span>Duty pump</span><strong id="dutyPump">—</strong></div>
+    <div class="telemetry-item"><span>Active alarms</span><strong id="activeAlarmMetric">0</strong></div>
+    <div class="telemetry-item"><span>Source digest</span><strong id="sourceDigest">—</strong></div>
+  </section>
+
+  <main class="layout">
+    <section class="panel alarm-panel alarm-banner" id="alarmPanel">
+      <div class="panel-header">
+        <div class="alarm-summary"><span class="alarm-count" id="alarmCount">0</span><h2>Alarm banner</h2></div>
+        <span class="panel-meta" id="suppressedCount">0 suppressed</span>
+      </div>
+      <div class="alarm-table-wrap">
+        <table>
+          <thead><tr><th>Pri</th><th>State</th><th>Alarm</th><th>Value</th><th>Response</th></tr></thead>
+          <tbody id="alarmRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel process-panel">
+      <div class="panel-header"><h2>Pump train process overview</h2><span class="panel-meta">P&amp;ID training view</span></div>
+      <div class="process-board">
+        <svg class="process-svg" viewBox="0 0 880 245" role="img" aria-label="P-101 and P-102 duty standby pump train">
+          <path class="pipe active" id="inletPipe" d="M25 122 H170"></path>
+          <path class="pipe" id="p101Pipe" d="M170 122 V60 H315"></path>
+          <path class="pipe" id="p102Pipe" d="M170 122 V185 H315"></path>
+          <path class="pipe" id="p101Out" d="M425 60 H600 V122"></path>
+          <path class="pipe" id="p102Out" d="M425 185 H600 V122"></path>
+          <path class="pipe active" id="outletPipe" d="M600 122 H855"></path>
+          <circle cx="170" cy="122" r="9" fill="#40535d"></circle>
+          <circle cx="600" cy="122" r="9" fill="#40535d"></circle>
+          <g class="pump" id="p101Pump" transform="translate(315 25)">
+            <rect class="pump-body" width="110" height="70"></rect>
+            <circle class="pump-impeller" cx="33" cy="35" r="20"></circle>
+            <path class="pump-impeller" d="M33 15 L52 35 L33 55"></path>
+            <text x="64" y="30" font-size="14" font-weight="700">P-101</text>
+            <text class="small" id="p101SvgState" x="64" y="48">STOPPED</text>
+          </g>
+          <g class="pump" id="p102Pump" transform="translate(315 150)">
+            <rect class="pump-body" width="110" height="70"></rect>
+            <circle class="pump-impeller" cx="33" cy="35" r="20"></circle>
+            <path class="pump-impeller" d="M33 15 L52 35 L33 55"></path>
+            <text x="64" y="30" font-size="14" font-weight="700">P-102</text>
+            <text class="small" id="p102SvgState" x="64" y="48">STOPPED</text>
+          </g>
+          <text class="small" x="24" y="104">SUCTION</text>
+          <text class="small" x="730" y="104">PROCESS HEADER</text>
+          <text class="value" id="flowSvgValue" x="700" y="144">— kg/s</text>
+        </svg>
+        <div class="readout-grid">
+          <div class="readout"><span>Train flow</span><strong id="trainFlow">—</strong></div>
+          <div class="readout"><span>P-101 discharge</span><strong id="p101Pressure">—</strong></div>
+          <div class="readout"><span>P-102 discharge</span><strong id="p102Pressure">—</strong></div>
+          <div class="readout"><span>Scan period</span><strong id="scanPeriod">—</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel side-panel">
+      <div class="panel-header"><h2>Equipment faceplates</h2><span class="panel-meta">PV and status only</span></div>
+      <div class="faceplates">
+        <article class="faceplate" id="p101Faceplate">
+          <div class="faceplate-head"><strong>P-101</strong><span class="run-state" id="p101RunState">STOPPED</span></div>
+          <dl>
+            <div><dt>Bearing temp</dt><dd id="p101Temp">—</dd></div>
+            <div><dt>Vibration</dt><dd id="p101Vibration">—</dd></div>
+            <div><dt>Flow</dt><dd id="p101Flow">—</dd></div>
+            <div><dt>Pressure</dt><dd id="p101PressureFace">—</dd></div>
+            <div><dt>Seal leak</dt><dd id="p101Leak">—</dd></div>
+            <div><dt>Available</dt><dd id="p101Available">—</dd></div>
+          </dl>
+        </article>
+        <article class="faceplate" id="p102Faceplate">
+          <div class="faceplate-head"><strong>P-102</strong><span class="run-state" id="p102RunState">STOPPED</span></div>
+          <dl>
+            <div><dt>Bearing temp</dt><dd id="p102Temp">—</dd></div>
+            <div><dt>Vibration</dt><dd id="p102Vibration">—</dd></div>
+            <div><dt>Flow</dt><dd id="p102Flow">—</dd></div>
+            <div><dt>Pressure</dt><dd id="p102PressureFace">—</dd></div>
+            <div><dt>Seal leak</dt><dd id="p102Leak">—</dd></div>
+            <div><dt>Available</dt><dd id="p102Available">—</dd></div>
+          </dl>
+        </article>
+      </div>
+      <section class="governance">
+        <div class="governance-head"><strong>Governed switchover</strong><span id="proposalState">—</span></div>
+        <div class="governance-body">
+          <div id="proposalDetail">No operation is available at this replay position.</div>
+          <button class="command-lock" type="button" disabled>Direct start/stop unavailable · proposal workflow only</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="panel trends-panel">
+      <div class="panel-header"><h2>Historian trends</h2><span class="panel-meta">Full deterministic replay · selected scan marker</span></div>
+      <div class="trend-grid">
+        <div class="trend"><div class="trend-title"><strong>Bearing temperature</strong><div class="trend-legend"><span><i class="legend-dot" style="background:#56c7d9"></i>P-101</span><span><i class="legend-dot" style="background:#b69cff"></i>P-102</span></div></div><svg id="tempTrend"></svg></div>
+        <div class="trend"><div class="trend-title"><strong>Vibration RMS</strong><div class="trend-legend"><span><i class="legend-dot" style="background:#56c7d9"></i>P-101</span><span><i class="legend-dot" style="background:#b69cff"></i>P-102</span></div></div><svg id="vibrationTrend"></svg></div>
+        <div class="trend"><div class="trend-title"><strong>Discharge pressure</strong><div class="trend-legend"><span><i class="legend-dot" style="background:#56c7d9"></i>P-101</span><span><i class="legend-dot" style="background:#b69cff"></i>P-102</span></div></div><svg id="pressureTrend"></svg></div>
+        <div class="trend"><div class="trend-title"><strong>Process flow</strong><div class="trend-legend"><span><i class="legend-dot" style="background:#58c48d"></i>Train</span></div></div><svg id="flowTrend"></svg></div>
+      </div>
+    </section>
+
+    <section class="panel soe-panel">
+      <div class="panel-header"><h2>Sequence of events</h2><span class="panel-meta" id="soeCount">0 events</span></div>
+      <div class="soe-wrap">
+        <table><thead><tr><th>Time</th><th>Kind</th><th>Event</th></tr></thead><tbody id="soeRows"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="timeline">
+    <div class="timeline-controls">
+      <button type="button" id="playButton">▶ Replay</button>
+      <button type="button" id="incidentButton">Incident</button>
+      <button type="button" id="latestButton">Latest</button>
+    </div>
+    <div class="timeline-range">
+      <input id="timelineInput" type="range" min="0" max="1" value="1" step="1" aria-label="Replay scan position">
+      <div class="timeline-labels"><span id="timelineStart">—</span><span id="timelineEnd">—</span></div>
+    </div>
+    <div class="timeline-current"><strong id="timelineTime">—</strong><span id="timelineSequence">—</span></div>
+  </footer>
+
+  <script id="dcs-data" type="application/json">__DCS_DATA__</script>
+  <script>
+    (() => {
+      "use strict";
+      const DATA = JSON.parse(document.getElementById("dcs-data").textContent);
+      const snapshots = DATA.snapshots;
+      const definitions = Object.fromEntries(DATA.tag_catalog.tags.map(tag => [tag.tag_id, tag]));
+      const alarmDefinitions = Object.fromEntries(DATA.alarm_catalog.alarms.map(alarm => [alarm.alarm_id, alarm]));
+      const alarmHistory = Object.fromEntries(DATA.alarm_state_history.map(row => [row.sequence, row.states]));
+      const timeline = document.getElementById("timelineInput");
+      const activeStates = new Set(["active_unacknowledged", "active_acknowledged", "returned_unacknowledged"]);
+      let selected = Math.max(0, snapshots.length - 1);
+      let replayTimer = null;
+
+      const $ = id => document.getElementById(id);
+      const valuesFor = snapshot => Object.fromEntries(snapshot.values.map(item => [item.tag_id, item.value]));
+      const fmt = (value, decimals = 1) => Number(value).toFixed(decimals);
+      const simClock = seconds => {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      };
+      const wallClock = iso => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "medium" });
+      const setText = (id, value) => { $(id).textContent = value; };
+
+      function authorityState(snapshot) {
+        const time = new Date(snapshot.observed_at).getTime();
+        const proposal = DATA.switchover_proposal;
+        const decision = DATA.authority_decision;
+        const receipt = DATA.execution_receipt;
+        if (time < new Date(proposal.created_at).getTime()) return "Monitoring";
+        if (!decision || time < new Date(decision.decided_at).getTime()) return "Awaiting authority";
+        if (!receipt || time < new Date(receipt.accepted_at).getTime()) return "Approved";
+        if (receipt.readback_observation_id && snapshot.sim_time_s >= DATA.summary.readback_time_s) return "Recovery observed";
+        return "Simulator transition applied";
+      }
+
+      function alarmRows(snapshot, values) {
+        const states = alarmHistory[snapshot.sequence] || {};
+        const alarms = Object.entries(states)
+          .filter(([, state]) => activeStates.has(state))
+          .map(([alarmId, state]) => ({ ...alarmDefinitions[alarmId], state }))
+          .sort((a, b) => a.priority - b.priority || a.alarm_id.localeCompare(b.alarm_id));
+        const suppressed = Object.values(states).filter(state => state === "suppressed").length;
+        setText("alarmCount", String(alarms.length));
+        setText("activeAlarmMetric", String(alarms.length));
+        setText("suppressedCount", `${suppressed} suppressed`);
+        $("alarmPanel").classList.toggle("has-alarm", alarms.length > 0);
+        const tbody = $("alarmRows");
+        tbody.innerHTML = "";
+        if (!alarms.length) {
+          const row = document.createElement("tr");
+          row.innerHTML = '<td class="empty-row" colspan="5">No active or returned-unacknowledged alarms at this scan.</td>';
+          tbody.appendChild(row);
+          return alarms;
+        }
+        alarms.forEach(alarm => {
+          const row = document.createElement("tr");
+          const def = definitions[alarm.tag_id];
+          const value = values[alarm.tag_id];
+          row.innerHTML = `
+            <td><span class="priority p${alarm.priority}">P${alarm.priority}</span></td>
+            <td>${alarm.state.replaceAll("_", " ")}</td>
+            <td><strong>${alarm.display_name}</strong><br><span class="soe-kind">${alarm.alarm_id}</span></td>
+            <td class="soe-time">${fmt(value)} ${def.engineering_unit}</td>
+            <td>${alarm.operator_response}</td>`;
+          tbody.appendChild(row);
+        });
+        return alarms;
+      }
+
+      function updatePump(asset, values, activeAlarms) {
+        const key = asset === "P-101" ? "p101" : "p102";
+        const compact = asset.replace("-", "");
+        const running = Boolean(values[`${compact}.RUN_STS`]);
+        const available = Boolean(values[`${compact}.AVAIL_STS`]);
+        const pump = $(`${key}Pump`);
+        const stateText = running ? "RUNNING" : "STANDBY";
+        pump.classList.toggle("running", running);
+        pump.classList.toggle("alarm", activeAlarms.some(alarm => alarm.tag_id.startsWith(compact)));
+        setText(`${key}SvgState`, stateText);
+        setText(`${key}RunState`, stateText);
+        $(`${key}RunState`).classList.toggle("running", running);
+        setText(`${key}Temp`, `${fmt(values[`${compact}.BRG_TI_01.PV`])} K`);
+        setText(`${key}Vibration`, `${fmt(values[`${compact}.BRG_VI_01.PV`], 2)} mm/s`);
+        setText(`${key}Flow`, `${fmt(values[`${compact}.DISCH_FI_01.PV`])} kg/s`);
+        setText(`${key}PressureFace`, `${fmt(values[`${compact}.DISCH_PI_01.PV`], 0)} kPa`);
+        setText(`${key}Leak`, `${fmt(values[`${compact}.SEAL_FI_02.PV`], 3)} kg/s`);
+        setText(`${key}Available`, available ? "YES" : "NO");
+        $(`${key}Pipe`).classList.toggle("active", running);
+        $(`${key}Out`).classList.toggle("active", running);
+        return running;
+      }
+
+      function renderSoe(snapshot) {
+        const events = DATA.sequence_events
+          .filter(event => event.sim_time_s <= snapshot.sim_time_s)
+          .slice(-12)
+          .reverse();
+        setText("soeCount", `${events.length} shown`);
+        const tbody = $("soeRows");
+        tbody.innerHTML = "";
+        events.forEach(event => {
+          const row = document.createElement("tr");
+          row.innerHTML = `<td class="soe-time">${simClock(event.sim_time_s)}</td><td class="soe-kind">${event.kind}</td><td class="soe-message">${event.message}</td>`;
+          tbody.appendChild(row);
+        });
+      }
+
+      function renderGovernance(snapshot) {
+        const state = authorityState(snapshot);
+        const proposal = DATA.switchover_proposal;
+        setText("proposalState", state);
+        if (snapshot.sim_time_s < DATA.summary.inspection_time_s) {
+          setText("proposalDetail", "No operation is available at this replay position. The operator plane is monitoring P-101.");
+        } else {
+          setText("proposalDetail", `${proposal.operation_id} · ${proposal.evidence_refs.length} evidence references · ${proposal.required_approvals.join(", ")} required.`);
+        }
+      }
+
+      function trendSeries(tagId) {
+        return snapshots.map(snapshot => ({ x: snapshot.sim_time_s, y: Number(valuesFor(snapshot)[tagId]) }));
+      }
+
+      function drawTrend(svgId, series, unit) {
+        const svg = $(svgId);
+        const width = Math.max(320, svg.clientWidth || 460);
+        const height = 150;
+        const pad = { left: 42, right: 10, top: 10, bottom: 23 };
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.innerHTML = "";
+        const all = series.flatMap(item => item.points.map(point => point.y));
+        let minY = Math.min(...all), maxY = Math.max(...all);
+        const margin = Math.max((maxY - minY) * .12, maxY === minY ? 1 : .1);
+        minY -= margin; maxY += margin;
+        const minX = snapshots[0].sim_time_s, maxX = snapshots.at(-1).sim_time_s;
+        const x = value => pad.left + (value - minX) / (maxX - minX || 1) * (width - pad.left - pad.right);
+        const y = value => pad.top + (maxY - value) / (maxY - minY || 1) * (height - pad.top - pad.bottom);
+        const ns = "http://www.w3.org/2000/svg";
+        for (let i = 0; i < 4; i++) {
+          const yy = pad.top + i / 3 * (height - pad.top - pad.bottom);
+          const line = document.createElementNS(ns, "line");
+          line.setAttribute("x1", pad.left); line.setAttribute("x2", width - pad.right);
+          line.setAttribute("y1", yy); line.setAttribute("y2", yy);
+          line.setAttribute("stroke", "#24343d"); line.setAttribute("stroke-width", "1");
+          svg.appendChild(line);
+          const label = document.createElementNS(ns, "text");
+          label.setAttribute("x", pad.left - 5); label.setAttribute("y", yy + 3);
+          label.setAttribute("fill", "#81949e"); label.setAttribute("font-size", "8"); label.setAttribute("text-anchor", "end");
+          label.textContent = (maxY - i / 3 * (maxY - minY)).toFixed(1);
+          svg.appendChild(label);
+        }
+        series.forEach(item => {
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", item.points.map((point, index) => `${index ? "L" : "M"}${x(point.x)} ${y(point.y)}`).join(" "));
+          path.setAttribute("fill", "none"); path.setAttribute("stroke", item.color); path.setAttribute("stroke-width", "1.7");
+          svg.appendChild(path);
+          const point = item.points[selected];
+          const marker = document.createElementNS(ns, "circle");
+          marker.setAttribute("cx", x(point.x)); marker.setAttribute("cy", y(point.y)); marker.setAttribute("r", "3.2");
+          marker.setAttribute("fill", item.color); marker.setAttribute("stroke", "#071016"); marker.setAttribute("stroke-width", "1.5");
+          svg.appendChild(marker);
+        });
+        const cursor = document.createElementNS(ns, "line");
+        cursor.setAttribute("x1", x(snapshots[selected].sim_time_s)); cursor.setAttribute("x2", x(snapshots[selected].sim_time_s));
+        cursor.setAttribute("y1", pad.top); cursor.setAttribute("y2", height - pad.bottom);
+        cursor.setAttribute("stroke", "#d7e1e5"); cursor.setAttribute("stroke-width", ".7"); cursor.setAttribute("stroke-dasharray", "3 3");
+        svg.appendChild(cursor);
+        const unitLabel = document.createElementNS(ns, "text");
+        unitLabel.setAttribute("x", pad.left); unitLabel.setAttribute("y", height - 5); unitLabel.setAttribute("fill", "#81949e"); unitLabel.setAttribute("font-size", "8");
+        unitLabel.textContent = unit;
+        svg.appendChild(unitLabel);
+      }
+
+      const trendData = {
+        temp: [
+          { color: "#56c7d9", points: trendSeries("P101.BRG_TI_01.PV") },
+          { color: "#b69cff", points: trendSeries("P102.BRG_TI_01.PV") }
+        ],
+        vibration: [
+          { color: "#56c7d9", points: trendSeries("P101.BRG_VI_01.PV") },
+          { color: "#b69cff", points: trendSeries("P102.BRG_VI_01.PV") }
+        ],
+        pressure: [
+          { color: "#56c7d9", points: trendSeries("P101.DISCH_PI_01.PV") },
+          { color: "#b69cff", points: trendSeries("P102.DISCH_PI_01.PV") }
+        ],
+        flow: [{ color: "#58c48d", points: trendSeries("PUMP_TRAIN_01.PROCESS_FI_01.PV") }]
+      };
+
+      function drawAllTrends() {
+        drawTrend("tempTrend", trendData.temp, "K");
+        drawTrend("vibrationTrend", trendData.vibration, "mm/s RMS");
+        drawTrend("pressureTrend", trendData.pressure, "kPa");
+        drawTrend("flowTrend", trendData.flow, "kg/s");
+      }
+
+      function render() {
+        const snapshot = snapshots[selected];
+        const values = valuesFor(snapshot);
+        const alarms = alarmRows(snapshot, values);
+        const p101Running = updatePump("P-101", values, alarms);
+        const p102Running = updatePump("P-102", values, alarms);
+        const trainFlow = values["PUMP_TRAIN_01.PROCESS_FI_01.PV"];
+        setText("scenarioName", DATA.metadata.scenario);
+        setText("replayPosition", `${selected + 1} / ${snapshots.length}`);
+        setText("authorityState", authorityState(snapshot));
+        setText("dutyPump", p101Running ? "P-101" : (p102Running ? "P-102" : "NONE"));
+        setText("sourceDigest", DATA.metadata.source_summary_digest.slice(7, 19));
+        setText("trainFlow", `${fmt(trainFlow)} kg/s`);
+        setText("flowSvgValue", `${fmt(trainFlow)} kg/s`);
+        setText("p101Pressure", `${fmt(values["P101.DISCH_PI_01.PV"], 0)} kPa`);
+        setText("p102Pressure", `${fmt(values["P102.DISCH_PI_01.PV"], 0)} kPa`);
+        setText("scanPeriod", `${DATA.metadata.scan_period_s}s`);
+        setText("timelineTime", wallClock(snapshot.observed_at));
+        setText("timelineSequence", `SIM ${simClock(snapshot.sim_time_s)} · SCAN ${snapshot.sequence}`);
+        timeline.value = String(selected);
+        renderGovernance(snapshot);
+        renderSoe(snapshot);
+        drawAllTrends();
+      }
+
+      timeline.min = "0";
+      timeline.max = String(snapshots.length - 1);
+      timeline.value = String(selected);
+      setText("timelineStart", simClock(snapshots[0].sim_time_s));
+      setText("timelineEnd", simClock(snapshots.at(-1).sim_time_s));
+      timeline.addEventListener("input", event => { selected = Number(event.target.value); render(); });
+      $("latestButton").addEventListener("click", () => { selected = snapshots.length - 1; render(); });
+      $("incidentButton").addEventListener("click", () => {
+        const activation = DATA.alarm_events.find(event => event.transition === "activate");
+        selected = activation ? Math.max(0, snapshots.findIndex(snapshot => snapshot.sequence === activation.sequence)) : 0;
+        render();
+      });
+      $("playButton").addEventListener("click", () => {
+        if (replayTimer) {
+          clearInterval(replayTimer); replayTimer = null; setText("playButton", "▶ Replay"); return;
+        }
+        if (selected >= snapshots.length - 1) selected = 0;
+        setText("playButton", "Ⅱ Pause");
+        replayTimer = setInterval(() => {
+          selected += 1;
+          if (selected >= snapshots.length - 1) {
+            selected = snapshots.length - 1; clearInterval(replayTimer); replayTimer = null; setText("playButton", "▶ Replay");
+          }
+          render();
+        }, 350);
+      });
+      window.addEventListener("resize", () => window.requestAnimationFrame(drawAllTrends));
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -72,6 +72,23 @@ def _build_parser() -> argparse.ArgumentParser:
         help="optional JSON verification report path",
     )
 
+    dcs_demo = sub.add_parser(
+        "build-dcs-demo",
+        help="build the read-only DCS operator package from a verified pump demo",
+    )
+    dcs_demo.add_argument(
+        "--run-dir",
+        required=True,
+        type=Path,
+        help="verified pump-demo artifact directory",
+    )
+    dcs_demo.add_argument(
+        "--out",
+        required=True,
+        type=Path,
+        help="DCS operator-package output directory",
+    )
+
     sub.add_parser("list-units", help="list available unit types")
 
     vc = sub.add_parser("validate-config", help="validate a scenario YAML")
@@ -180,6 +197,26 @@ def _cmd_verify_pump_demo(args: argparse.Namespace) -> int:
     return 0 if report.status == "valid" else 1
 
 
+def _cmd_build_dcs_demo(args: argparse.Namespace) -> int:
+    from .dcs.pump_adapter import build_pump_dcs_package
+
+    try:
+        result = build_pump_dcs_package(args.run_dir, args.out)
+    except ValueError as exc:
+        print(f"INVALID: {exc}", file=sys.stderr)
+        return 1
+    print(
+        f"DCS operator package complete: {result.manifest.mode} "
+        f"({result.manifest.tag_count} tags, "
+        f"{result.manifest.snapshot_count} coherent scans, "
+        f"{result.manifest.alarm_event_count} alarm events)"
+    )
+    print(f"  console: {result.files['operator_console']}")
+    print(f"  manifest: {result.files['manifest']}")
+    print("  boundary: read-only replay; no protocol bridge or process writes")
+    return 0
+
+
 def _cmd_validate_config(args: argparse.Namespace) -> int:
     from .scenarios.loader import load_scenario
 
@@ -254,6 +291,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_run_pump_demo(args)
     if args.command == "verify-pump-demo":
         return _cmd_verify_pump_demo(args)
+    if args.command == "build-dcs-demo":
+        return _cmd_build_dcs_demo(args)
     if args.command == "validate-config":
         return _cmd_validate_config(args)
     if args.command == "export-contracts":

@@ -71,6 +71,29 @@ For the approved run and verification in one command:
 make demo
 ```
 
+## Read-only DCS operator replay
+
+Build the operator package only after the source demo passes offline
+verification:
+
+```bash
+uv run python -m refinery_sim build-dcs-demo \
+  --run-dir runs/pump-approved \
+  --out runs/pump-dcs
+```
+
+Or run the approved demo, verification, and DCS build together:
+
+```bash
+make dcs-demo
+```
+
+Open `runs/pump-dcs/operator-console.html` directly in a browser. The console is
+self-contained and provides replay controls, a pump-train process graphic,
+P-101/P-102 faceplates, alarm banner, historian trends, sequence of events, and
+governed switchover status. Replay controls change only the displayed scan.
+There are no process command or alarm-acknowledgement controls.
+
 ## Artifact map
 
 | Artifact | Evidence role |
@@ -85,6 +108,20 @@ make demo
 | `evaluation/scenario-config.json` | Exact deterministic configuration, including evaluation-only parameters. |
 | `evaluation/ground_truth.parquet` | Hidden simulator truth reserved for evaluation. |
 | `verification-report.json` | Optional offline consistency report. |
+
+The separate DCS output directory contains:
+
+| Artifact | Operator-plane role |
+|---|---|
+| `tag-catalog.json` | Stable tag identity, engineering units, source measurements, and read-only policy. |
+| `tag-snapshots.jsonl` | Coherent 30-second scans linked to source observation IDs. |
+| `alarm-catalog.json` | Thresholds, priorities, delay, deadband, suppression conditions, and response text. |
+| `alarm-events.jsonl` | Deterministic alarm lifecycle transitions. |
+| `historian.parquet` | Long-format tag history for analytical replay. |
+| `sequence-of-events.jsonl` | Alarm, observation, proposal, authority, execution, and readback chronology. |
+| `operator-data.json` | Browser-ready projection with no hidden fault truth. |
+| `operator-console.html` | Self-contained read-only operator console. |
+| `manifest.json` | Source digest, safety boundary, counts, and artifact hashes. |
 
 ## What verification proves
 

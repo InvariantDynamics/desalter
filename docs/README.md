@@ -8,6 +8,7 @@ cross-stack contract reuse, provenance, and planned integration stages.
 | Document | Purpose |
 |---|---|
 | [Demo runbook](demo-runbook.md) | Run, inspect, and verify the P-101/P-102 customer demonstration. |
+| [DCS operator plane](dcs-operator-plane.md) | Tag, alarm, historian, SOE, HMI, and no-control boundaries. |
 | [Architecture](architecture.md) | System, transport, control, evidence, and verification boundaries. |
 | [Roadmap](roadmap.md) | Implemented phases, acceptance criteria, and future gates. |
 | [Cross-stack reuse](cross-stack-reuse.md) | Commit-pinned internal patterns and intentional non-reuse. |

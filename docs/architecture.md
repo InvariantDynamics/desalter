@@ -22,6 +22,9 @@ HSP envelope -> Horizon Observation.v1 -> DKM observation/event projection
 Refinery typed physical-asset interface
   observe | request inspection | propose guarded operation
         |
+        +--> Read-only DCS operator plane
+             coherent tags | alarms | historian | SOE | replay HMI
+        |
         v
 Local demo authority fixture + simulator-only executor
         |
@@ -45,6 +48,25 @@ TypedWorld policy/approval and MIG transport remain external boundaries
 No downstream layer may silently read simulator internals as if they were field
 observations. Ground truth carries the explicit `simulator_ground_truth` evidence
 class and is reserved for evaluation.
+
+## DCS operator boundary
+
+The DCS slice is an adapter and presentation layer, not a second source of
+process state. It consumes only a pump package that first passes offline
+verification, selects the operational telemetry batch, and maps one complete
+observation timestamp into one coherent tag scan. It never resamples the
+physics model or reads `evaluation/ground_truth.parquet`.
+
+Its alarm engine is deterministic and supports on-delay, deadband, equipment
+state suppression, acknowledgement state, and return-to-normal state. The
+current packaged replay has no acknowledgement control, process command, live
+subscription, or network write. Governed intervention state is displayed from
+proposal, authority, receipt, and readback records; it is not executed by the
+console.
+
+The operator plane is deliberately separate from HSP transport, Horizon
+inference, DKM shared state, TypedWorld authority, MIG execution transport, and
+any industrial DCS or safety system. See [DCS operator plane](dcs-operator-plane.md).
 
 ## Transport boundary
 

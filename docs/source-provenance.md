@@ -31,6 +31,12 @@ passing, both bundled datasets validated, 14 generated contract schemas checked,
 a 14-interface/55-operation full-refinery catalog exported, and the approved
 simulator-only pump scenario reached an evidence-backed recovery readback.
 
+After the read-only DCS operator slice was added, `make validate` completed with
+113 tests passing, both bundled datasets validated, 23 generated contract
+schemas checked, the same 14-interface/55-operation refinery catalog exported,
+and an approved verified pump run projected into 17 tags, 80 coherent scans,
+five alarms, historian/SOE artifacts, and the static operator console.
+
 ## Changes after import
 
 - Added a repository-specific safety and validation guide.
@@ -45,6 +51,9 @@ simulator-only pump scenario reached an evidence-backed recovery readback.
   local authority checks, idempotent simulator execution, and later readback.
 - Added deterministic offline package verification with hash, schema, evidence,
   authority, readback, threshold, and truth-separation checks.
+- Added a deterministic read-only DCS projection with typed tag/alarm contracts,
+  coherent operational scans, alarm lifecycle, historian, sequence of events,
+  governed-state display, and self-contained operator replay console.
 - Added reproducible `uv` and `make` validation commands.
 
 The original simulator core, scenarios, tests, and bundled datasets were

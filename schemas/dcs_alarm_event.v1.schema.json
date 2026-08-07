@@ -1,0 +1,145 @@
+{
+  "$defs": {
+    "DcsAlarmState": {
+      "enum": [
+        "normal",
+        "active_unacknowledged",
+        "active_acknowledged",
+        "returned_unacknowledged",
+        "suppressed"
+      ],
+      "title": "DcsAlarmState",
+      "type": "string"
+    },
+    "DcsAlarmTransition": {
+      "enum": [
+        "activate",
+        "acknowledge",
+        "return",
+        "clear",
+        "suppress",
+        "unsuppress"
+      ],
+      "title": "DcsAlarmTransition",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "actor_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Actor Id"
+    },
+    "alarm_id": {
+      "minLength": 1,
+      "title": "Alarm Id",
+      "type": "string"
+    },
+    "event_id": {
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "from_state": {
+      "$ref": "#/$defs/DcsAlarmState"
+    },
+    "message": {
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "priority": {
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Priority",
+      "type": "integer"
+    },
+    "schema_name": {
+      "const": "dcs_alarm_event",
+      "default": "dcs_alarm_event",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sequence": {
+      "minimum": 0,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "sim_time_s": {
+      "minimum": 0,
+      "title": "Sim Time S",
+      "type": "number"
+    },
+    "source_snapshot_id": {
+      "minLength": 1,
+      "title": "Source Snapshot Id",
+      "type": "string"
+    },
+    "tag_id": {
+      "minLength": 1,
+      "title": "Tag Id",
+      "type": "string"
+    },
+    "threshold": {
+      "title": "Threshold",
+      "type": "number"
+    },
+    "to_state": {
+      "$ref": "#/$defs/DcsAlarmState"
+    },
+    "transition": {
+      "$ref": "#/$defs/DcsAlarmTransition"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Value"
+    }
+  },
+  "required": [
+    "event_id",
+    "alarm_id",
+    "tag_id",
+    "source_snapshot_id",
+    "sequence",
+    "observed_at",
+    "sim_time_s",
+    "transition",
+    "from_state",
+    "to_state",
+    "threshold",
+    "priority",
+    "message"
+  ],
+  "title": "DcsAlarmEvent",
+  "type": "object"
+}

@@ -1,0 +1,99 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "alarm_count": {
+      "minimum": 0,
+      "title": "Alarm Count",
+      "type": "integer"
+    },
+    "alarm_event_count": {
+      "minimum": 0,
+      "title": "Alarm Event Count",
+      "type": "integer"
+    },
+    "files": {
+      "additionalProperties": {
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Files",
+      "type": "object"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "proposal_only",
+        "approved"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "network_writes": {
+      "const": 0,
+      "default": 0,
+      "title": "Network Writes",
+      "type": "integer"
+    },
+    "package_id": {
+      "minLength": 1,
+      "title": "Package Id",
+      "type": "string"
+    },
+    "read_only_hmi": {
+      "const": true,
+      "default": true,
+      "title": "Read Only Hmi",
+      "type": "boolean"
+    },
+    "schema_name": {
+      "const": "dcs_package_manifest",
+      "default": "dcs_package_manifest",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sequence_event_count": {
+      "minimum": 0,
+      "title": "Sequence Event Count",
+      "type": "integer"
+    },
+    "snapshot_count": {
+      "minimum": 0,
+      "title": "Snapshot Count",
+      "type": "integer"
+    },
+    "source_summary_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Summary Digest",
+      "type": "string"
+    },
+    "tag_count": {
+      "minimum": 0,
+      "title": "Tag Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "package_id",
+    "source_summary_digest",
+    "mode",
+    "generated_at",
+    "tag_count",
+    "snapshot_count",
+    "alarm_count",
+    "alarm_event_count",
+    "sequence_event_count",
+    "files"
+  ],
+  "title": "DcsPackageManifest",
+  "type": "object"
+}

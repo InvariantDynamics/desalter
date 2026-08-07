@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "DcsTagQuality": {
+      "enum": [
+        "good",
+        "uncertain",
+        "bad"
+      ],
+      "title": "DcsTagQuality",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "quality": {
+      "$ref": "#/$defs/DcsTagQuality",
+      "default": "good"
+    },
+    "schema_name": {
+      "const": "dcs_tag_sample",
+      "default": "dcs_tag_sample",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sequence": {
+      "minimum": 0,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "sim_time_s": {
+      "minimum": 0,
+      "title": "Sim Time S",
+      "type": "number"
+    },
+    "source_observation_id": {
+      "minLength": 1,
+      "title": "Source Observation Id",
+      "type": "string"
+    },
+    "tag_id": {
+      "minLength": 1,
+      "title": "Tag Id",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Value"
+    }
+  },
+  "required": [
+    "tag_id",
+    "sequence",
+    "observed_at",
+    "sim_time_s",
+    "value",
+    "source_observation_id"
+  ],
+  "title": "DcsTagSample",
+  "type": "object"
+}

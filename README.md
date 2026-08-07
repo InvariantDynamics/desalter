@@ -4,13 +4,15 @@ A simplified-dynamics petroleum refinery and petrochemical simulator for
 synthetic data generation, world-model experiments, and governed physical-world
 interface demonstrations.
 
-The repository deliberately separates four concerns:
+The repository deliberately separates five concerns:
 
 1. **Simulation truth** — deterministic process state and injected faults.
 2. **Observed truth** — noisy telemetry and artifact-backed evidence.
 3. **Shared world state** — HSP/Horizon/DKM-facing observations and provenance.
 4. **Governed intent** — refinery-owned typed asset interfaces and short-lived
    proposals that cannot directly actuate equipment.
+5. **Operator presentation** — deterministic DCS tags, alarms, history, and a
+   read-only pump-train console derived from operational observations.
 
 It is a research and demonstration substrate, not a rigorous process-design
 model, safety system, or live industrial controller.
@@ -47,6 +49,19 @@ The normal demo stops at the proposal. A separate CLI flag is required to
 create a simulated supervisor decision and apply the action locally. Neither
 path publishes messages or connects to industrial equipment.
 
+The DCS slice adds an operator-facing replay without changing that boundary:
+
+```text
+verified operational observations
+  -> coherent 30-second tag scans
+  -> delayed/deadbanded/suppressed alarms
+  -> historian + sequence of events
+  -> read-only pump graphic, faceplates, trends, and proposal state
+```
+
+It does not sample hidden simulator truth, expose start/stop commands, implement
+OPC UA or Modbus, or bridge to a PLC/DCS network.
+
 ## Quick start
 
 Python 3.11+ and [uv](https://docs.astral.sh/uv/) are recommended.
@@ -75,9 +90,17 @@ uv run python -m refinery_sim run-pump-demo \
 uv run python -m refinery_sim verify-pump-demo \
   --run-dir runs/pump-approved \
   --report runs/pump-approved/verification-report.json
+
+# Build a self-contained read-only DCS replay from the verified run.
+uv run python -m refinery_sim build-dcs-demo \
+  --run-dir runs/pump-approved \
+  --out runs/pump-dcs
 ```
 
 `make demo` performs the approved local run and offline verification together.
+`make dcs-demo` also builds the operator package. Open
+`runs/pump-dcs/operator-console.html` in a browser; it has no server or network
+dependency.
 
 Run the complete repository validation with:
 
@@ -128,6 +151,11 @@ truth separation. Its report establishes internal consistency only. The
 reported summary digest needs an external trust anchor to establish
 authenticity.
 
+The DCS build writes a deterministic tag and alarm catalog, coherent tag-scan
+JSONL, a long-format Parquet historian, alarm and sequence-of-events JSONL,
+operator data, a self-contained HTML console, and a SHA-256 manifest. The DCS
+package is presentation and replay only; all process-write paths remain absent.
+
 ## Fault library
 
 The bundled campaign exercises eight fault types: fouling, pump trip, valve
@@ -152,6 +180,7 @@ The integration surface includes:
 - deterministic compact event envelopes and out-of-band artifact references;
 - refinery-owned `physical_asset` interfaces;
 - proposal, authority-decision, and execution-receipt records.
+- DCS tag, snapshot, alarm, sequence-event, and package-manifest records.
 
 Pump-train intervention proposals also carry explicit evidence references.
 Only the atomic train-level transfer is approval-required; P-101/P-102 do not
@@ -173,6 +202,7 @@ refinery_sim/
   scenarios/      validated scenario definitions
   integrations/   side-effect-free stack contracts and adapters
   demos/          bounded closed-loop workflows and simulator-only execution
+  dcs/            read-only tags, alarms, historian adapter, and operator console
 schemas/          generated JSON Schemas
 sample_data/      bundled normal and fault-campaign datasets
 tests/            unit, integration, regression, and contract tests
@@ -182,5 +212,6 @@ docs/             architecture, reuse ledger, provenance, and roadmap
 See the [documentation index](docs/README.md) and
 [demo runbook](docs/demo-runbook.md) for the operating workflow. The
 [architecture](docs/architecture.md), [cross-stack reuse](docs/cross-stack-reuse.md),
-and [source provenance](docs/source-provenance.md) record the governing
-boundaries and sources.
+[DCS operator-plane contract](docs/dcs-operator-plane.md), and
+[source provenance](docs/source-provenance.md) record the governing boundaries
+and sources.

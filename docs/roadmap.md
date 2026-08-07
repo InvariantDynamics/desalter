@@ -30,6 +30,22 @@ Acceptance now covered in tests:
 - offline verification binds artifact hashes, typed evidence lineage, authority,
   readback measurements, and thresholds to the packaged scenario configuration.
 
+## Phase 1.5 — read-only DCS operator plane (implemented)
+
+- Map verified operational pump observations into a deterministic 17-tag
+  catalog and coherent 30-second scans without reading hidden truth.
+- Evaluate five process alarms with priorities, delay, deadband, equipment-state
+  suppression, acknowledgement semantics, and return state.
+- Persist tag history, alarm events, and a unified sequence of events.
+- Present the pump train, faceplates, alarm banner, trends, and governed proposal
+  state in a self-contained read-only replay console.
+- Bind the operator artifacts to their verified source summary with SHA-256
+  hashes and explicit `network_writes=0` / `read_only_hmi=true` claims.
+
+Deferred gates: live subscriptions, OPC UA, Modbus, PLC/DCS integration,
+operator authentication, alarm acknowledgement persistence, and every process
+write or command path.
+
 ## Phase 2 — analytical adapters
 
 - Add commit-pinned Structural Observability input/output adapters.

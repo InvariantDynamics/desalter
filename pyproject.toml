@@ -26,7 +26,7 @@ refinery-sim = "refinery_sim.cli:main"
 include = ["refinery_sim*"]
 
 [tool.setuptools.package-data]
-refinery_sim = ["scenarios/*.yaml"]
+refinery_sim = ["scenarios/*.yaml", "dcs/templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
