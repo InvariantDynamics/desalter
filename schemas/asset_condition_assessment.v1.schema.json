@@ -1,0 +1,204 @@
+{
+  "$defs": {
+    "AbstentionReason": {
+      "enum": [
+        "insufficient_evidence",
+        "stale_evidence",
+        "conflicting_evidence",
+        "sensor_drift_suspected",
+        "not_observable_while_stopped"
+      ],
+      "title": "AbstentionReason",
+      "type": "string"
+    },
+    "AssessmentRecommendation": {
+      "enum": [
+        "monitor",
+        "request_inspection"
+      ],
+      "title": "AssessmentRecommendation",
+      "type": "string"
+    },
+    "ConditionCaseId": {
+      "enum": [
+        "observed_degradation",
+        "single_sensor_drift",
+        "telemetry_gap",
+        "conflicting_evidence"
+      ],
+      "title": "ConditionCaseId",
+      "type": "string"
+    },
+    "ConditionState": {
+      "enum": [
+        "healthy",
+        "degrading",
+        "critical",
+        "recovering",
+        "unknown"
+      ],
+      "title": "ConditionState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "abstained": {
+      "title": "Abstained",
+      "type": "boolean"
+    },
+    "abstention_reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AbstentionReason"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "assessed_at": {
+      "format": "date-time",
+      "title": "Assessed At",
+      "type": "string"
+    },
+    "assessment_id": {
+      "pattern": "^evt_[0-9a-f]{64}$",
+      "title": "Assessment Id",
+      "type": "string"
+    },
+    "asset_id": {
+      "const": "P-101",
+      "default": "P-101",
+      "title": "Asset Id",
+      "type": "string"
+    },
+    "case_id": {
+      "$ref": "#/$defs/ConditionCaseId"
+    },
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "conflicting_signals": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Conflicting Signals",
+      "type": "array"
+    },
+    "evidence_refs": {
+      "items": {
+        "pattern": "^evt_[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "explanation": {
+      "minLength": 1,
+      "title": "Explanation",
+      "type": "string"
+    },
+    "input_frame_id": {
+      "pattern": "^evt_[0-9a-f]{64}$",
+      "title": "Input Frame Id",
+      "type": "string"
+    },
+    "missing_signals": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Signals",
+      "type": "array"
+    },
+    "model_revision": {
+      "minLength": 1,
+      "title": "Model Revision",
+      "type": "string"
+    },
+    "observer_frame_id": {
+      "minLength": 1,
+      "title": "Observer Frame Id",
+      "type": "string"
+    },
+    "process_write_count": {
+      "const": 0,
+      "default": 0,
+      "title": "Process Write Count",
+      "type": "integer"
+    },
+    "recommendation": {
+      "$ref": "#/$defs/AssessmentRecommendation"
+    },
+    "schema_name": {
+      "const": "asset_condition_assessment",
+      "default": "asset_condition_assessment",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sequence": {
+      "minimum": 1,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "sim_time_s": {
+      "minimum": 0,
+      "title": "Sim Time S",
+      "type": "number"
+    },
+    "source_observation_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Observation Refs",
+      "type": "array"
+    },
+    "state": {
+      "$ref": "#/$defs/ConditionState"
+    },
+    "uncertainty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Uncertainty",
+      "type": "number"
+    },
+    "valid_until": {
+      "format": "date-time",
+      "title": "Valid Until",
+      "type": "string"
+    }
+  },
+  "required": [
+    "assessment_id",
+    "case_id",
+    "observer_frame_id",
+    "input_frame_id",
+    "sequence",
+    "assessed_at",
+    "sim_time_s",
+    "state",
+    "confidence",
+    "uncertainty",
+    "abstained",
+    "evidence_refs",
+    "source_observation_refs",
+    "valid_until",
+    "model_revision",
+    "recommendation",
+    "explanation"
+  ],
+  "title": "AssetConditionAssessment",
+  "type": "object"
+}

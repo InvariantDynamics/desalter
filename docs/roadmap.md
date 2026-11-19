@@ -46,10 +46,35 @@ Deferred gates: live subscriptions, OPC UA, Modbus, PLC/DCS integration,
 operator authentication, alarm acknowledgement persistence, and every process
 write or command path.
 
-## Phase 2 — analytical adapters
+## Phase 2A — evidence-aware condition assessment (implemented)
+
+- Freeze one P-101 operations-and-maintenance observer frame with an explicit
+  query, required and corroborating signals, freshness, allowed
+  recommendations, and model revision.
+- Produce evidence-linked condition, confidence, uncertainty, validity, and
+  abstention without using simulator truth as inference input.
+- Replay observed degradation, single-sensor drift, telemetry loss, and
+  conflicting independent evidence.
+- Preserve source-observation lineage through every direct and synthetic fixture
+  measurement; label every fixture transform.
+- Score the cases offline, using hidden condition truth only for the unmodified
+  degradation case and serializing no hidden condition values.
+- Add the assessment timeline and case selector to the read-only DCS console.
+
+Acceptance now covered in tests:
+
+- observed degradation is identified before the inspection point;
+- drift, stale telemetry, and conflicting evidence produce the expected
+  abstention reason;
+- stopped-equipment readings never imply P-101 repair;
+- all 320 assessments are deterministic, evidence-linked, and write-free;
+- the four-case analytical package is hash-bound to the verified pump run.
+
+## Phase 2B — external analytical adapters
 
 - Add commit-pinned Structural Observability input/output adapters.
-- Add Horizon inference fixtures and abstention cases.
+- Add canonical Horizon adapter/conformance fixtures around the local
+  assessment contract.
 - Select a DKM spatial contract authority before implementing MeshFrame export.
 - Add replay comparison and information-gain metrics.
 

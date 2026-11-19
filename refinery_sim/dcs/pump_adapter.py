@@ -668,6 +668,11 @@ def build_pump_dcs_package(
         receipt=receipt,
         config=config,
     )
+    # Imported after this adapter is initialized because the analytical input
+    # builder reuses the side-effect-free tag catalog and snapshot mapping.
+    from ..analytics.pump_replay import build_pump_condition_replay
+
+    condition_replay = build_pump_condition_replay(source)
 
     out.mkdir(parents=True, exist_ok=True)
     output_files: dict[str, Path] = {
@@ -679,6 +684,11 @@ def build_pump_dcs_package(
         "sequence_events": out / "sequence-of-events.jsonl",
         "operator_data": out / "operator-data.json",
         "operator_console": out / "operator-console.html",
+        "condition_observer_frame": out / "condition-observer-frame.json",
+        "condition_catalog": out / "condition-cases.json",
+        "condition_frames": out / "condition-input-frames.jsonl",
+        "condition_assessments": out / "condition-assessments.jsonl",
+        "condition_evaluation": out / "condition-evaluation.json",
     }
     _write_json(output_files["tag_catalog"], tag_catalog)
     _write_json(output_files["alarm_catalog"], alarm_catalog)
@@ -688,6 +698,11 @@ def build_pump_dcs_package(
     )
     _write_jsonl(output_files["alarm_events"], alarm_events)
     _write_jsonl(output_files["sequence_events"], sequence_events)
+    _write_json(output_files["condition_observer_frame"], condition_replay.observer_frame)
+    _write_json(output_files["condition_catalog"], condition_replay.catalog)
+    _write_jsonl(output_files["condition_frames"], condition_replay.frames)
+    _write_jsonl(output_files["condition_assessments"], condition_replay.assessments)
+    _write_json(output_files["condition_evaluation"], condition_replay.evaluation)
 
     operator_data = {
         "metadata": {
@@ -708,6 +723,16 @@ def build_pump_dcs_package(
         "switchover_proposal": switchover.model_dump(mode="json"),
         "authority_decision": decision.model_dump(mode="json") if decision else None,
         "execution_receipt": receipt.model_dump(mode="json") if receipt else None,
+        "condition_replay": {
+            "observer_frame": condition_replay.observer_frame.model_dump(mode="json"),
+            "cases": [
+                case.model_dump(mode="json") for case in condition_replay.catalog.cases
+            ],
+            "assessments": [
+                assessment.model_dump(mode="json")
+                for assessment in condition_replay.assessments
+            ],
+        },
         "summary": summary,
     }
     _write_json(output_files["operator_data"], operator_data)

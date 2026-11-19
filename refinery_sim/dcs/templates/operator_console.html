@@ -144,6 +144,49 @@
     .priority.p1 { color: var(--red); border-color: #8a3e3a; background: #2b1718; }
     .priority.p2 { color: var(--amber); border-color: #755d2d; background: #2a2517; }
     .empty-row { color: var(--muted); padding: 14px 12px; }
+    .condition-panel { grid-column: 1 / -1; }
+    .condition-workspace {
+      display: grid;
+      grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+      min-height: 162px;
+    }
+    .condition-cases { padding: 8px; border-right: 1px solid var(--line); }
+    .condition-case-button {
+      width: 100%;
+      min-height: 30px;
+      margin-bottom: 5px;
+      padding: 6px 8px;
+      text-align: left;
+      color: var(--muted);
+      background: #0c171f;
+      border-color: var(--line);
+      font: 600 10px var(--mono);
+    }
+    .condition-case-button:last-child { margin-bottom: 0; }
+    .condition-case-button.active { color: var(--cyan); border-color: var(--cyan); background: #10232b; }
+    .condition-readout { min-width: 0; padding: 10px 12px; }
+    .condition-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .condition-state { font: 750 20px var(--mono); letter-spacing: .03em; text-transform: uppercase; }
+    .condition-state.healthy { color: var(--green); }
+    .condition-state.degrading, .condition-state.critical { color: var(--red); }
+    .condition-state.unknown { color: var(--amber); }
+    .condition-case-description { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .confidence-block { min-width: 190px; text-align: right; }
+    .confidence-block strong { display: block; color: var(--cyan); font: 700 15px var(--mono); }
+    .confidence-track { height: 5px; margin-top: 5px; background: #182831; }
+    .confidence-fill { height: 100%; width: 0; background: var(--cyan); transition: width .12s linear; }
+    .condition-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; border: 1px solid var(--line); }
+    .condition-metric { min-width: 0; padding: 7px 8px; border-right: 1px solid var(--line); }
+    .condition-metric:last-child { border-right: 0; }
+    .condition-metric span { display: block; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
+    .condition-metric strong { display: block; margin-top: 3px; overflow: hidden; font: 650 10px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+    .condition-explanation { margin: 8px 0 7px; font-size: 11px; line-height: 1.4; }
+    .condition-timeline { display: flex; gap: 2px; height: 18px; }
+    .condition-segment { min-width: 2px; flex: 1; background: #30414a; border-bottom: 2px solid transparent; }
+    .condition-segment.healthy { background: #286649; }
+    .condition-segment.degrading, .condition-segment.critical { background: #883f3b; }
+    .condition-segment.unknown { background: #725a29; }
+    .condition-segment.selected { border-bottom-color: #f5fbfd; filter: brightness(1.35); }
     .process-panel { grid-column: span 8; }
     .side-panel { grid-column: span 4; }
     .process-board { padding: 12px; min-height: 330px; }
@@ -228,6 +271,14 @@
       .telemetry-item:nth-child(n) { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
       .telemetry-item:nth-child(even) { border-right: 0; }
       .trend-grid, .faceplates { grid-template-columns: 1fr; }
+      .condition-workspace { grid-template-columns: 1fr; }
+      .condition-cases { border-right: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+      .condition-case-button { margin-bottom: 0; }
+      .condition-summary { flex-direction: column; }
+      .confidence-block { min-width: 0; width: 100%; text-align: left; }
+      .condition-metrics { grid-template-columns: 1fr 1fr; }
+      .condition-metric:nth-child(2) { border-right: 0; }
+      .condition-metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
       .readout-grid { grid-template-columns: repeat(2, 1fr); }
       .readout:nth-child(2) { border-right: 0; }
       .readout:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
@@ -273,6 +324,37 @@
           <thead><tr><th>Pri</th><th>State</th><th>Alarm</th><th>Value</th><th>Response</th></tr></thead>
           <tbody id="alarmRows"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="panel condition-panel" aria-label="Evidence-aware condition assessment">
+      <div class="panel-header">
+        <h2>Condition assessment</h2>
+        <span class="panel-meta">Evidence-bound · read-only · abstention visible</span>
+      </div>
+      <div class="condition-workspace">
+        <div class="condition-cases" id="conditionCaseButtons" aria-label="Assessment replay cases"></div>
+        <div class="condition-readout">
+          <div class="condition-summary">
+            <div>
+              <div class="condition-state" id="conditionState">—</div>
+              <div class="condition-case-description" id="conditionCaseDescription">—</div>
+            </div>
+            <div class="confidence-block">
+              <strong id="conditionConfidence">—</strong>
+              <span class="panel-meta">assessment confidence</span>
+              <div class="confidence-track"><div class="confidence-fill" id="conditionConfidenceFill"></div></div>
+            </div>
+          </div>
+          <div class="condition-metrics">
+            <div class="condition-metric"><span>Abstention</span><strong id="conditionAbstention">—</strong></div>
+            <div class="condition-metric"><span>Recommendation</span><strong id="conditionRecommendation">—</strong></div>
+            <div class="condition-metric"><span>Evidence</span><strong id="conditionEvidence">—</strong></div>
+            <div class="condition-metric"><span>Model revision</span><strong id="conditionModel">—</strong></div>
+          </div>
+          <p class="condition-explanation" id="conditionExplanation">—</p>
+          <div class="condition-timeline" id="conditionTimeline" aria-label="Condition state across replay scans"></div>
+        </div>
       </div>
     </section>
 
@@ -390,9 +472,15 @@
       const definitions = Object.fromEntries(DATA.tag_catalog.tags.map(tag => [tag.tag_id, tag]));
       const alarmDefinitions = Object.fromEntries(DATA.alarm_catalog.alarms.map(alarm => [alarm.alarm_id, alarm]));
       const alarmHistory = Object.fromEntries(DATA.alarm_state_history.map(row => [row.sequence, row.states]));
+      const conditionCases = DATA.condition_replay.cases;
+      const conditionAssessments = Object.fromEntries(conditionCases.map(item => [
+        item.case_id,
+        DATA.condition_replay.assessments.filter(assessment => assessment.case_id === item.case_id)
+      ]));
       const timeline = document.getElementById("timelineInput");
       const activeStates = new Set(["active_unacknowledged", "active_acknowledged", "returned_unacknowledged"]);
       let selected = Math.max(0, snapshots.length - 1);
+      let selectedConditionCase = conditionCases[0].case_id;
       let replayTimer = null;
 
       const $ = id => document.getElementById(id);
@@ -502,6 +590,51 @@
         }
       }
 
+      function buildConditionCaseButtons() {
+        const container = $("conditionCaseButtons");
+        container.innerHTML = "";
+        conditionCases.forEach(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "condition-case-button";
+          button.textContent = item.title;
+          button.dataset.caseId = item.case_id;
+          button.addEventListener("click", () => {
+            selectedConditionCase = item.case_id;
+            render();
+          });
+          container.appendChild(button);
+        });
+      }
+
+      function renderCondition(snapshot) {
+        const caseDefinition = conditionCases.find(item => item.case_id === selectedConditionCase);
+        const series = conditionAssessments[selectedConditionCase];
+        const assessment = series.find(item => item.sequence === snapshot.sequence);
+        document.querySelectorAll(".condition-case-button").forEach(button => {
+          button.classList.toggle("active", button.dataset.caseId === selectedConditionCase);
+        });
+        setText("conditionState", assessment.state);
+        $("conditionState").className = `condition-state ${assessment.state}`;
+        setText("conditionCaseDescription", caseDefinition.description);
+        const confidence = Math.round(assessment.confidence * 100);
+        setText("conditionConfidence", `${confidence}%`);
+        $("conditionConfidenceFill").style.width = `${confidence}%`;
+        setText("conditionAbstention", assessment.abstention_reason ? assessment.abstention_reason.replaceAll("_", " ") : "none");
+        setText("conditionRecommendation", assessment.recommendation.replaceAll("_", " "));
+        setText("conditionEvidence", `${assessment.evidence_refs.length} measurements · ${assessment.source_observation_refs.length} sources`);
+        setText("conditionModel", assessment.model_revision);
+        setText("conditionExplanation", assessment.explanation);
+        const track = $("conditionTimeline");
+        track.innerHTML = "";
+        series.forEach(item => {
+          const segment = document.createElement("span");
+          segment.className = `condition-segment ${item.state}${item.sequence === snapshot.sequence ? " selected" : ""}`;
+          segment.title = `Scan ${item.sequence}: ${item.state}${item.abstention_reason ? ` · ${item.abstention_reason}` : ""}`;
+          track.appendChild(segment);
+        });
+      }
+
       function trendSeries(tagId) {
         return snapshots.map(snapshot => ({ x: snapshot.sim_time_s, y: Number(valuesFor(snapshot)[tagId]) }));
       }
@@ -600,6 +733,7 @@
         setText("timelineSequence", `SIM ${simClock(snapshot.sim_time_s)} · SCAN ${snapshot.sequence}`);
         timeline.value = String(selected);
         renderGovernance(snapshot);
+        renderCondition(snapshot);
         renderSoe(snapshot);
         drawAllTrends();
       }
@@ -609,6 +743,7 @@
       timeline.value = String(selected);
       setText("timelineStart", simClock(snapshots[0].sim_time_s));
       setText("timelineEnd", simClock(snapshots.at(-1).sim_time_s));
+      buildConditionCaseButtons();
       timeline.addEventListener("input", event => { selected = Number(event.target.value); render(); });
       $("latestButton").addEventListener("click", () => { selected = snapshots.length - 1; render(); });
       $("incidentButton").addEventListener("click", () => {

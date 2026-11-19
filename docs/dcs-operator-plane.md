@@ -78,7 +78,9 @@ The build command produces:
 
 The console is designed as a dense operator workspace: persistent alarm banner,
 pump-train process view, equipment faceplates, small-multiple trends, governed
-switchover state, event chronology, and deterministic replay timeline. It is a
+switchover state, evidence-aware condition and abstention timeline, event
+chronology, and deterministic replay timeline. The condition case controls
+switch among offline fixtures and never affect the simulator. It is a
 training and customer-demonstration view, not an ISA-certified HMI or safety
 interface.
 

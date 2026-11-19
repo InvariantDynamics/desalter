@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "ObserverKind": {
+      "enum": [
+        "operations",
+        "independent_inspection"
+      ],
+      "title": "ObserverKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "engineering_unit": {
+      "title": "Engineering Unit",
+      "type": "string"
+    },
+    "fixture_transform": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fixture Transform"
+    },
+    "measurement_id": {
+      "pattern": "^evt_[0-9a-f]{64}$",
+      "title": "Measurement Id",
+      "type": "string"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "observer_kind": {
+      "$ref": "#/$defs/ObserverKind"
+    },
+    "quality": {
+      "default": "good",
+      "enum": [
+        "good",
+        "uncertain",
+        "bad"
+      ],
+      "title": "Quality",
+      "type": "string"
+    },
+    "schema_name": {
+      "const": "condition_measurement",
+      "default": "condition_measurement",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sim_time_s": {
+      "minimum": 0,
+      "title": "Sim Time S",
+      "type": "number"
+    },
+    "source_observation_id": {
+      "minLength": 1,
+      "title": "Source Observation Id",
+      "type": "string"
+    },
+    "tag_id": {
+      "minLength": 1,
+      "title": "Tag Id",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        }
+      ],
+      "title": "Value"
+    }
+  },
+  "required": [
+    "measurement_id",
+    "tag_id",
+    "observer_kind",
+    "observed_at",
+    "sim_time_s",
+    "value",
+    "engineering_unit",
+    "source_observation_id"
+  ],
+  "title": "ConditionMeasurement",
+  "type": "object"
+}

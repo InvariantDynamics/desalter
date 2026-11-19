@@ -1,0 +1,225 @@
+{
+  "$defs": {
+    "AbstentionReason": {
+      "enum": [
+        "insufficient_evidence",
+        "stale_evidence",
+        "conflicting_evidence",
+        "sensor_drift_suspected",
+        "not_observable_while_stopped"
+      ],
+      "title": "AbstentionReason",
+      "type": "string"
+    },
+    "ConditionCaseEvaluation": {
+      "additionalProperties": false,
+      "properties": {
+        "actual_abstention_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbstentionReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "actual_state": {
+          "$ref": "#/$defs/ConditionState"
+        },
+        "assessment_id": {
+          "pattern": "^evt_[0-9a-f]{64}$",
+          "title": "Assessment Id",
+          "type": "string"
+        },
+        "case_id": {
+          "$ref": "#/$defs/ConditionCaseId"
+        },
+        "evaluation_time_s": {
+          "minimum": 0,
+          "title": "Evaluation Time S",
+          "type": "number"
+        },
+        "evidence_count": {
+          "minimum": 1,
+          "title": "Evidence Count",
+          "type": "integer"
+        },
+        "expected_abstention_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbstentionReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expected_state": {
+          "$ref": "#/$defs/ConditionState"
+        },
+        "first_degrading_time_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Degrading Time S"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "schema_name": {
+          "const": "condition_case_evaluation",
+          "default": "condition_case_evaluation",
+          "title": "Schema Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "truth_alignment_passed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Truth Alignment Passed"
+        },
+        "truth_scoring_applied": {
+          "title": "Truth Scoring Applied",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "case_id",
+        "evaluation_time_s",
+        "assessment_id",
+        "expected_state",
+        "actual_state",
+        "evidence_count",
+        "truth_scoring_applied",
+        "passed"
+      ],
+      "title": "ConditionCaseEvaluation",
+      "type": "object"
+    },
+    "ConditionCaseId": {
+      "enum": [
+        "observed_degradation",
+        "single_sensor_drift",
+        "telemetry_gap",
+        "conflicting_evidence"
+      ],
+      "title": "ConditionCaseId",
+      "type": "string"
+    },
+    "ConditionState": {
+      "enum": [
+        "healthy",
+        "degrading",
+        "critical",
+        "recovering",
+        "unknown"
+      ],
+      "title": "ConditionState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "appropriate_abstention_count": {
+      "minimum": 0,
+      "title": "Appropriate Abstention Count",
+      "type": "integer"
+    },
+    "case_count": {
+      "minimum": 1,
+      "title": "Case Count",
+      "type": "integer"
+    },
+    "evaluations": {
+      "items": {
+        "$ref": "#/$defs/ConditionCaseEvaluation"
+      },
+      "title": "Evaluations",
+      "type": "array"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "hidden_truth_serialized": {
+      "const": false,
+      "default": false,
+      "title": "Hidden Truth Serialized",
+      "type": "boolean"
+    },
+    "hidden_truth_used_only_for_scoring": {
+      "const": true,
+      "default": true,
+      "title": "Hidden Truth Used Only For Scoring",
+      "type": "boolean"
+    },
+    "model_revision": {
+      "minLength": 1,
+      "title": "Model Revision",
+      "type": "string"
+    },
+    "passed_count": {
+      "minimum": 0,
+      "title": "Passed Count",
+      "type": "integer"
+    },
+    "schema_name": {
+      "const": "condition_evaluation_report",
+      "default": "condition_evaluation_report",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source_summary_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Summary Digest",
+      "type": "string"
+    },
+    "truth_artifact_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Truth Artifact Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_summary_digest",
+    "truth_artifact_digest",
+    "generated_at",
+    "model_revision",
+    "case_count",
+    "passed_count",
+    "appropriate_abstention_count",
+    "evaluations"
+  ],
+  "title": "ConditionEvaluationReport",
+  "type": "object"
+}

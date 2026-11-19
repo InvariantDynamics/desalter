@@ -1,0 +1,96 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "assessment_count": {
+      "minimum": 1,
+      "title": "Assessment Count",
+      "type": "integer"
+    },
+    "case_count": {
+      "minimum": 1,
+      "title": "Case Count",
+      "type": "integer"
+    },
+    "files": {
+      "additionalProperties": {
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Files",
+      "type": "object"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "input_frame_count": {
+      "minimum": 1,
+      "title": "Input Frame Count",
+      "type": "integer"
+    },
+    "model_revision": {
+      "minLength": 1,
+      "title": "Model Revision",
+      "type": "string"
+    },
+    "network_writes": {
+      "const": 0,
+      "default": 0,
+      "title": "Network Writes",
+      "type": "integer"
+    },
+    "package_id": {
+      "pattern": "^evt_[0-9a-f]{64}$",
+      "title": "Package Id",
+      "type": "string"
+    },
+    "passed_evaluation_count": {
+      "minimum": 0,
+      "title": "Passed Evaluation Count",
+      "type": "integer"
+    },
+    "process_writes": {
+      "const": 0,
+      "default": 0,
+      "title": "Process Writes",
+      "type": "integer"
+    },
+    "read_only": {
+      "const": true,
+      "default": true,
+      "title": "Read Only",
+      "type": "boolean"
+    },
+    "schema_name": {
+      "const": "condition_package_manifest",
+      "default": "condition_package_manifest",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source_summary_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Summary Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "package_id",
+    "source_summary_digest",
+    "generated_at",
+    "model_revision",
+    "case_count",
+    "input_frame_count",
+    "assessment_count",
+    "passed_evaluation_count",
+    "files"
+  ],
+  "title": "ConditionPackageManifest",
+  "type": "object"
+}
