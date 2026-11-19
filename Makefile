@@ -1,4 +1,4 @@
-.PHONY: compile contracts demo dcs-demo test validate smoke
+.PHONY: compile contracts demo condition-demo dcs-demo test validate smoke
 
 compile:
 	uv run python -m compileall -q refinery_sim tests
@@ -13,7 +13,10 @@ demo:
 	uv run python -m refinery_sim run-pump-demo --out outputs/pump-demo --approve-simulated-switchover
 	uv run python -m refinery_sim verify-pump-demo --run-dir outputs/pump-demo --report outputs/pump-demo/verification-report.json
 
-dcs-demo: demo
+condition-demo: demo
+	uv run python -m refinery_sim build-condition-demo --run-dir outputs/pump-demo --out outputs/pump-condition
+
+dcs-demo: condition-demo
 	uv run python -m refinery_sim build-dcs-demo --run-dir outputs/pump-demo --out outputs/pump-dcs
 
 smoke:

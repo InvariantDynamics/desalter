@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "AssessmentRecommendation": {
+      "enum": [
+        "monitor",
+        "request_inspection"
+      ],
+      "title": "AssessmentRecommendation",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "allowed_recommendations": {
+      "items": {
+        "$ref": "#/$defs/AssessmentRecommendation"
+      },
+      "title": "Allowed Recommendations",
+      "type": "array"
+    },
+    "asset_id": {
+      "const": "P-101",
+      "default": "P-101",
+      "title": "Asset Id",
+      "type": "string"
+    },
+    "content_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "corroborating_signals": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Corroborating Signals",
+      "type": "array"
+    },
+    "display_name": {
+      "minLength": 1,
+      "title": "Display Name",
+      "type": "string"
+    },
+    "frame_id": {
+      "minLength": 1,
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "max_evidence_age_s": {
+      "exclusiveMinimum": 0,
+      "title": "Max Evidence Age S",
+      "type": "number"
+    },
+    "model_revision": {
+      "minLength": 1,
+      "title": "Model Revision",
+      "type": "string"
+    },
+    "query": {
+      "minLength": 1,
+      "title": "Query",
+      "type": "string"
+    },
+    "required_signals": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Signals",
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "observer_frame_definition",
+      "default": "observer_frame_definition",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "frame_id",
+    "display_name",
+    "query",
+    "required_signals",
+    "corroborating_signals",
+    "max_evidence_age_s",
+    "allowed_recommendations",
+    "model_revision",
+    "content_hash"
+  ],
+  "title": "ObserverFrameDefinition",
+  "type": "object"
+}

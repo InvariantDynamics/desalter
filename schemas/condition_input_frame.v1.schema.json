@@ -1,0 +1,177 @@
+{
+  "$defs": {
+    "ConditionCaseId": {
+      "enum": [
+        "observed_degradation",
+        "single_sensor_drift",
+        "telemetry_gap",
+        "conflicting_evidence"
+      ],
+      "title": "ConditionCaseId",
+      "type": "string"
+    },
+    "ConditionMeasurement": {
+      "additionalProperties": false,
+      "properties": {
+        "engineering_unit": {
+          "title": "Engineering Unit",
+          "type": "string"
+        },
+        "fixture_transform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fixture Transform"
+        },
+        "measurement_id": {
+          "pattern": "^evt_[0-9a-f]{64}$",
+          "title": "Measurement Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "observer_kind": {
+          "$ref": "#/$defs/ObserverKind"
+        },
+        "quality": {
+          "default": "good",
+          "enum": [
+            "good",
+            "uncertain",
+            "bad"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "schema_name": {
+          "const": "condition_measurement",
+          "default": "condition_measurement",
+          "title": "Schema Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "sim_time_s": {
+          "minimum": 0,
+          "title": "Sim Time S",
+          "type": "number"
+        },
+        "source_observation_id": {
+          "minLength": 1,
+          "title": "Source Observation Id",
+          "type": "string"
+        },
+        "tag_id": {
+          "minLength": 1,
+          "title": "Tag Id",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "measurement_id",
+        "tag_id",
+        "observer_kind",
+        "observed_at",
+        "sim_time_s",
+        "value",
+        "engineering_unit",
+        "source_observation_id"
+      ],
+      "title": "ConditionMeasurement",
+      "type": "object"
+    },
+    "ObserverKind": {
+      "enum": [
+        "operations",
+        "independent_inspection"
+      ],
+      "title": "ObserverKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "$ref": "#/$defs/ConditionCaseId"
+    },
+    "input_frame_id": {
+      "pattern": "^evt_[0-9a-f]{64}$",
+      "title": "Input Frame Id",
+      "type": "string"
+    },
+    "measurements": {
+      "items": {
+        "$ref": "#/$defs/ConditionMeasurement"
+      },
+      "title": "Measurements",
+      "type": "array"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "observer_frame_id": {
+      "minLength": 1,
+      "title": "Observer Frame Id",
+      "type": "string"
+    },
+    "schema_name": {
+      "const": "condition_input_frame",
+      "default": "condition_input_frame",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sequence": {
+      "minimum": 1,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "sim_time_s": {
+      "minimum": 0,
+      "title": "Sim Time S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "input_frame_id",
+    "case_id",
+    "observer_frame_id",
+    "sequence",
+    "observed_at",
+    "sim_time_s",
+    "measurements"
+  ],
+  "title": "ConditionInputFrame",
+  "type": "object"
+}

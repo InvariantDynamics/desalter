@@ -64,6 +64,13 @@ def test_approved_dcs_package_is_read_only_complete_and_traceable(tmp_path: Path
     assert "__DCS_DATA__" not in console
     assert "Read-only · no network control" in console
     assert "Direct start/stop unavailable" in console
+    assert "Condition assessment" in console
+    assert "Evidence-bound · read-only · abstention visible" in console
+    operator_projection = json.loads(operator_data)
+    assert len(operator_projection["condition_replay"]["cases"]) == 4
+    assert len(operator_projection["condition_replay"]["assessments"]) == 320
+    assert result.files["condition_evaluation"].is_file()
+    assert result.files["condition_frames"].is_file()
 
     manifest = DcsPackageManifest.model_validate_json(
         result.files["manifest"].read_text(encoding="utf-8")
@@ -86,6 +93,7 @@ def test_proposal_only_package_exposes_governance_without_execution(tmp_path: Pa
     assert data["execution_receipt"] is None
     assert data["metadata"]["read_only"] is True
     assert data["metadata"]["network_writes"] == 0
+    assert len(data["condition_replay"]["cases"]) == 4
 
 
 def test_dcs_outputs_are_deterministic_and_cli_builds_them(tmp_path: Path) -> None:

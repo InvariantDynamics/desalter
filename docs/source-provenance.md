@@ -37,6 +37,13 @@ schemas checked, the same 14-interface/55-operation refinery catalog exported,
 and an approved verified pump run projected into 17 tags, 80 coherent scans,
 five alarms, historian/SOE artifacts, and the static operator console.
 
+After the evidence-aware condition slice was added, `make validate` completed
+with 118 tests passing, 32 generated contract schemas checked, the same
+14-interface/55-operation refinery catalog exported, and the approved pump run
+produced four deterministic cases, 320 assessments, three appropriate
+abstentions, and four passing offline evaluations before rebuilding the DCS
+console with the condition overlay.
+
 ## Changes after import
 
 - Added a repository-specific safety and validation guide.
@@ -54,6 +61,9 @@ five alarms, historian/SOE artifacts, and the static operator console.
 - Added a deterministic read-only DCS projection with typed tag/alarm contracts,
   coherent operational scans, alarm lifecycle, historian, sequence of events,
   governed-state display, and self-contained operator replay console.
+- Added a deterministic evidence-aware condition fixture with one explicit
+  observer frame, four replay cases, source-linked assessments, calibrated
+  abstention states, offline truth scoring, and a read-only DCS overlay.
 - Added reproducible `uv` and `make` validation commands.
 
 The original simulator core, scenarios, tests, and bundled datasets were

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ..analytics.contracts import ANALYTICS_SCHEMA_MODELS
 from ..dcs.contracts import DCS_SCHEMA_MODELS
 from .contracts import SCHEMA_MODELS
 
@@ -26,7 +27,7 @@ def rendered_schemas() -> dict[str, str]:
             sort_keys=True,
         )
         + "\n"
-        for model in (*SCHEMA_MODELS, *DCS_SCHEMA_MODELS)
+        for model in (*SCHEMA_MODELS, *DCS_SCHEMA_MODELS, *ANALYTICS_SCHEMA_MODELS)
     }
 
 

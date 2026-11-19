@@ -18,6 +18,9 @@ Observation boundary
         v
 HSP envelope -> Horizon Observation.v1 -> DKM observation/event projection
         |
+        +--> Offline condition assessment fixture
+             state | uncertainty | evidence | abstention
+        |
         v
 Refinery typed physical-asset interface
   observe | request inspection | propose guarded operation
@@ -48,6 +51,25 @@ TypedWorld policy/approval and MIG transport remain external boundaries
 No downstream layer may silently read simulator internals as if they were field
 observations. Ground truth carries the explicit `simulator_ground_truth` evidence
 class and is reserved for evaluation.
+
+## Analytical condition boundary
+
+Phase 2A implements a local deterministic inference fixture, not a live Horizon
+service. It consumes the verified operational and independent-inspection
+observations through a versioned observer frame. Each assessment binds its input
+frame, source observation IDs, model revision, validity window, confidence,
+uncertainty, and allowed recommendation.
+
+The engine may report `healthy` or `degrading`, or abstain as `unknown` because
+evidence is missing, stale, contradictory, plausibly drifting, or unavailable
+while the asset is stopped. It can recommend only `monitor` or
+`request_inspection`. It cannot propose or execute an equipment operation.
+
+Four deterministic replays exercise positive degradation and three negative
+evidence conditions. Evaluation-only pump truth is read after inference solely
+to score the unmodified degradation case. No hidden condition value enters an
+input frame, assessment, DCS operator projection, or intervention proposal.
+See [Condition assessment](condition-assessment.md).
 
 ## DCS operator boundary
 

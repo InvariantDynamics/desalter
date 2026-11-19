@@ -4,14 +4,16 @@ A simplified-dynamics petroleum refinery and petrochemical simulator for
 synthetic data generation, world-model experiments, and governed physical-world
 interface demonstrations.
 
-The repository deliberately separates five concerns:
+The repository deliberately separates six concerns:
 
 1. **Simulation truth** — deterministic process state and injected faults.
 2. **Observed truth** — noisy telemetry and artifact-backed evidence.
 3. **Shared world state** — HSP/Horizon/DKM-facing observations and provenance.
 4. **Governed intent** — refinery-owned typed asset interfaces and short-lived
    proposals that cannot directly actuate equipment.
-5. **Operator presentation** — deterministic DCS tags, alarms, history, and a
+5. **Analytical condition** — evidence-linked condition, confidence,
+   uncertainty, and explicit abstention without hidden-truth input.
+6. **Operator presentation** — deterministic DCS tags, alarms, history, and a
    read-only pump-train console derived from operational observations.
 
 It is a research and demonstration substrate, not a rigorous process-design
@@ -62,6 +64,12 @@ verified operational observations
 It does not sample hidden simulator truth, expose start/stop commands, implement
 OPC UA or Modbus, or bridge to a PLC/DCS network.
 
+The first analytical slice evaluates the same incident through one explicit
+operations-and-maintenance observer frame. It produces condition, confidence,
+uncertainty, evidence lineage, and abstention across four deterministic cases:
+observed degradation, single-sensor drift, stale telemetry, and conflicting
+inspection evidence. Simulator truth is used only by the offline scorer.
+
 ## Quick start
 
 Python 3.11+ and [uv](https://docs.astral.sh/uv/) are recommended.
@@ -95,10 +103,16 @@ uv run python -m refinery_sim verify-pump-demo \
 uv run python -m refinery_sim build-dcs-demo \
   --run-dir runs/pump-approved \
   --out runs/pump-dcs
+
+# Build four evidence-aware condition and abstention replays.
+uv run python -m refinery_sim build-condition-demo \
+  --run-dir runs/pump-approved \
+  --out runs/pump-condition
 ```
 
 `make demo` performs the approved local run and offline verification together.
-`make dcs-demo` also builds the operator package. Open
+`make condition-demo` adds the analytical replay, and `make dcs-demo` also
+builds the operator package with the assessment overlay. Open
 `runs/pump-dcs/operator-console.html` in a browser; it has no server or network
 dependency.
 
@@ -156,6 +170,12 @@ JSONL, a long-format Parquet historian, alarm and sequence-of-events JSONL,
 operator data, a self-contained HTML console, and a SHA-256 manifest. The DCS
 package is presentation and replay only; all process-write paths remain absent.
 
+The condition build writes the observer-frame contract, four case definitions,
+320 input frames and assessments, an offline evaluation report, and a hash-bound
+manifest. The three negative cases must abstain for the configured reason. A
+stopped P-101 remains `unknown`; low stopped-equipment vibration is never
+presented as evidence that the asset was repaired.
+
 ## Fault library
 
 The bundled campaign exercises eight fault types: fouling, pump trip, valve
@@ -179,8 +199,10 @@ The integration surface includes:
 - Horizon-compatible `Observation.v1` records with confidence and provenance;
 - deterministic compact event envelopes and out-of-band artifact references;
 - refinery-owned `physical_asset` interfaces;
-- proposal, authority-decision, and execution-receipt records.
-- DCS tag, snapshot, alarm, sequence-event, and package-manifest records.
+- proposal, authority-decision, and execution-receipt records;
+- DCS tag, snapshot, alarm, sequence-event, and package-manifest records;
+- observer-frame, condition-input, assessment, abstention, evaluation, and
+  analytical-package records.
 
 Pump-train intervention proposals also carry explicit evidence references.
 Only the atomic train-level transfer is approval-required; P-101/P-102 do not
@@ -202,6 +224,7 @@ refinery_sim/
   scenarios/      validated scenario definitions
   integrations/   side-effect-free stack contracts and adapters
   demos/          bounded closed-loop workflows and simulator-only execution
+  analytics/      observer frames, condition rules, abstention, and replay scoring
   dcs/            read-only tags, alarms, historian adapter, and operator console
 schemas/          generated JSON Schemas
 sample_data/      bundled normal and fault-campaign datasets
@@ -213,5 +236,5 @@ See the [documentation index](docs/README.md) and
 [demo runbook](docs/demo-runbook.md) for the operating workflow. The
 [architecture](docs/architecture.md), [cross-stack reuse](docs/cross-stack-reuse.md),
 [DCS operator-plane contract](docs/dcs-operator-plane.md), and
-[source provenance](docs/source-provenance.md) record the governing boundaries
-and sources.
+[condition-assessment contract](docs/condition-assessment.md), and [source
+provenance](docs/source-provenance.md) record the governing boundaries and sources.

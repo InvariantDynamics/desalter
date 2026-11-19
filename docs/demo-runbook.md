@@ -71,6 +71,24 @@ For the approved run and verification in one command:
 make demo
 ```
 
+## Evidence-aware condition replay
+
+Build the analytical condition package from the verified run:
+
+```bash
+uv run python -m refinery_sim build-condition-demo \
+  --run-dir runs/pump-approved \
+  --out runs/pump-condition
+```
+
+Expected result: four replay cases and four passing evaluation outcomes. The
+observed case reports degradation; sensor drift, telemetry gap, and conflicting
+inspection cases abstain. For the approved pump demo plus condition package:
+
+```bash
+make condition-demo
+```
+
 ## Read-only DCS operator replay
 
 Build the operator package only after the source demo passes offline
@@ -90,8 +108,9 @@ make dcs-demo
 
 Open `runs/pump-dcs/operator-console.html` directly in a browser. The console is
 self-contained and provides replay controls, a pump-train process graphic,
-P-101/P-102 faceplates, alarm banner, historian trends, sequence of events, and
-governed switchover status. Replay controls change only the displayed scan.
+P-101/P-102 faceplates, alarm banner, historian trends, condition/abstention
+timeline, sequence of events, and governed switchover status. Replay and case
+controls change only the displayed analytical fixture or scan.
 There are no process command or alarm-acknowledgement controls.
 
 ## Artifact map
@@ -122,6 +141,17 @@ The separate DCS output directory contains:
 | `operator-data.json` | Browser-ready projection with no hidden fault truth. |
 | `operator-console.html` | Self-contained read-only operator console. |
 | `manifest.json` | Source digest, safety boundary, counts, and artifact hashes. |
+
+The standalone condition directory contains:
+
+| Artifact | Analytical role |
+|---|---|
+| `observer-frame.json` | Query, required/corroborating signals, freshness, allowed recommendations, and model revision. |
+| `condition-cases.json` | Four transparent deterministic case definitions and expected outcomes. |
+| `condition-input-frames.jsonl` | Direct or explicitly transformed measurement frames with source-observation lineage. |
+| `condition-assessments.jsonl` | State, confidence, uncertainty, evidence, abstention, validity, and recommendation. |
+| `condition-evaluation.json` | Offline case scoring; hidden values are not serialized. |
+| `manifest.json` | Source digest, zero-write boundary, counts, and artifact hashes. |
 
 ## What verification proves
 

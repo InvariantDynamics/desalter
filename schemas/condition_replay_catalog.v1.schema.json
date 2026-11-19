@@ -1,0 +1,252 @@
+{
+  "$defs": {
+    "AbstentionReason": {
+      "enum": [
+        "insufficient_evidence",
+        "stale_evidence",
+        "conflicting_evidence",
+        "sensor_drift_suspected",
+        "not_observable_while_stopped"
+      ],
+      "title": "AbstentionReason",
+      "type": "string"
+    },
+    "AssessmentRecommendation": {
+      "enum": [
+        "monitor",
+        "request_inspection"
+      ],
+      "title": "AssessmentRecommendation",
+      "type": "string"
+    },
+    "ConditionCaseDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "$ref": "#/$defs/ConditionCaseId"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evaluation_time_s": {
+          "minimum": 0,
+          "title": "Evaluation Time S",
+          "type": "number"
+        },
+        "expected_abstention_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbstentionReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expected_state": {
+          "$ref": "#/$defs/ConditionState"
+        },
+        "fixture_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fixture Rules",
+          "type": "array"
+        },
+        "schema_name": {
+          "const": "condition_case_definition",
+          "default": "condition_case_definition",
+          "title": "Schema Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "uses_hidden_truth_as_input": {
+          "const": false,
+          "default": false,
+          "title": "Uses Hidden Truth As Input",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "case_id",
+        "title",
+        "description",
+        "fixture_rules",
+        "evaluation_time_s",
+        "expected_state"
+      ],
+      "title": "ConditionCaseDefinition",
+      "type": "object"
+    },
+    "ConditionCaseId": {
+      "enum": [
+        "observed_degradation",
+        "single_sensor_drift",
+        "telemetry_gap",
+        "conflicting_evidence"
+      ],
+      "title": "ConditionCaseId",
+      "type": "string"
+    },
+    "ConditionState": {
+      "enum": [
+        "healthy",
+        "degrading",
+        "critical",
+        "recovering",
+        "unknown"
+      ],
+      "title": "ConditionState",
+      "type": "string"
+    },
+    "ObserverFrameDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_recommendations": {
+          "items": {
+            "$ref": "#/$defs/AssessmentRecommendation"
+          },
+          "title": "Allowed Recommendations",
+          "type": "array"
+        },
+        "asset_id": {
+          "const": "P-101",
+          "default": "P-101",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "corroborating_signals": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Corroborating Signals",
+          "type": "array"
+        },
+        "display_name": {
+          "minLength": 1,
+          "title": "Display Name",
+          "type": "string"
+        },
+        "frame_id": {
+          "minLength": 1,
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "max_evidence_age_s": {
+          "exclusiveMinimum": 0,
+          "title": "Max Evidence Age S",
+          "type": "number"
+        },
+        "model_revision": {
+          "minLength": 1,
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "query": {
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "required_signals": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Signals",
+          "type": "array"
+        },
+        "schema_name": {
+          "const": "observer_frame_definition",
+          "default": "observer_frame_definition",
+          "title": "Schema Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "frame_id",
+        "display_name",
+        "query",
+        "required_signals",
+        "corroborating_signals",
+        "max_evidence_age_s",
+        "allowed_recommendations",
+        "model_revision",
+        "content_hash"
+      ],
+      "title": "ObserverFrameDefinition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_count": {
+      "minimum": 1,
+      "title": "Case Count",
+      "type": "integer"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/ConditionCaseDefinition"
+      },
+      "title": "Cases",
+      "type": "array"
+    },
+    "content_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "observer_frame": {
+      "$ref": "#/$defs/ObserverFrameDefinition"
+    },
+    "schema_name": {
+      "const": "condition_replay_catalog",
+      "default": "condition_replay_catalog",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "generated_at",
+    "observer_frame",
+    "case_count",
+    "cases",
+    "content_hash"
+  ],
+  "title": "ConditionReplayCatalog",
+  "type": "object"
+}

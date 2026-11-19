@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "AbstentionReason": {
+      "enum": [
+        "insufficient_evidence",
+        "stale_evidence",
+        "conflicting_evidence",
+        "sensor_drift_suspected",
+        "not_observable_while_stopped"
+      ],
+      "title": "AbstentionReason",
+      "type": "string"
+    },
+    "ConditionCaseId": {
+      "enum": [
+        "observed_degradation",
+        "single_sensor_drift",
+        "telemetry_gap",
+        "conflicting_evidence"
+      ],
+      "title": "ConditionCaseId",
+      "type": "string"
+    },
+    "ConditionState": {
+      "enum": [
+        "healthy",
+        "degrading",
+        "critical",
+        "recovering",
+        "unknown"
+      ],
+      "title": "ConditionState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "$ref": "#/$defs/ConditionCaseId"
+    },
+    "description": {
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "evaluation_time_s": {
+      "minimum": 0,
+      "title": "Evaluation Time S",
+      "type": "number"
+    },
+    "expected_abstention_reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AbstentionReason"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "expected_state": {
+      "$ref": "#/$defs/ConditionState"
+    },
+    "fixture_rules": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Fixture Rules",
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "condition_case_definition",
+      "default": "condition_case_definition",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "uses_hidden_truth_as_input": {
+      "const": false,
+      "default": false,
+      "title": "Uses Hidden Truth As Input",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "case_id",
+    "title",
+    "description",
+    "fixture_rules",
+    "evaluation_time_s",
+    "expected_state"
+  ],
+  "title": "ConditionCaseDefinition",
+  "type": "object"
+}
