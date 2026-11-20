@@ -148,3 +148,42 @@ def test_unrelated_database_is_not_migrated_or_reused(tmp_path):
     db=sqlite3.connect(tmp_path/'capture.sqlite')
     assert db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()==[('unrelated',)]
     db.close()
+
+
+def derived_session(tmp_path):
+    raw,p=binding();spec=json.loads(p);spec['producer']={'id':'horizon.train001-cdu-kan-gradnorm-residual.v1'};p=encoded(spec)
+    lab=LabRuntime(LabConfig(trains=1,seed=42))
+    class Producer:
+        scope={k:spec['scope'][k] for k in ('tenantId','environmentId','worldId','worldVersionId','worldVersionDigest')}
+        run_id=lab.run_id
+        checkpoint_digest='d'*64
+        calls=0
+        def observe(self,**kwargs):
+            self.calls+=1
+            assert kwargs['scope']==self.scope and kwargs['run_id']==self.run_id
+            assert len(kwargs['values'])==3
+            return {'curvature_mean':.4,'uncertainty_mean':.1}
+    producer=Producer()
+    capture=CaptureSession(lab=lab,database=tmp_path/'capture.sqlite',world_raw=raw,expected_world_digest=digest(raw),
+        protocol_raw=p,expected_protocol_digest=digest(p),model=Model(),structural_producer=producer)
+    return capture,producer
+
+
+def test_scoped_primary_index_capture_precedes_exact_future_outcome(tmp_path):
+    c,producer=derived_session(tmp_path);c.advance(30)
+    calls=producer.calls;c.observe();assert producer.calls==calls
+    with pytest.raises(ValueError,match='horizon mismatch'):c.issue('K15',300)
+    receipt=c.issue('K15',900);assert not c._objects('OUTCOME')
+    c.advance(900)
+    outcome=c._objects('OUTCOME')[0]
+    assert outcome[2]['metric']=='curvature_mean' and outcome[2]['value']==.4
+    assert receipt['sequence']<outcome[0] and outcome[2]['targetSimulationTimeNs']==930_000_000_000
+    assert c._objects('BINDING')[0][2]['producerCheckpointDigest']=='d'*64
+    c.close()
+
+
+def test_changed_pressure_at_same_coordinate_cannot_reuse_derived_source(tmp_path):
+    c,_=derived_session(tmp_path)
+    next(r for r in c.lab.rows if r['tag']=='T001_CDU.FEED.P.01')['value']+=1
+    with pytest.raises(ValueError,match='conflicting'):c.observe()
+    assert c.failed;c.close()

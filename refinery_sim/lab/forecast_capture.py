@@ -99,7 +99,7 @@ class CaptureSession:
     Reopen only with the same live source run; a simulator restart needs a new DB.
     """
     def __init__(self, *, lab, database: Path, world_raw: bytes, expected_world_digest: str,
-                 protocol_raw: bytes, expected_protocol_digest: str, model, mode='MECHANISM_SMOKE_ONLY'):
+                 protocol_raw: bytes, expected_protocol_digest: str, model, mode='MECHANISM_SMOKE_ONLY', structural_producer=None):
         if mode != 'MECHANISM_SMOKE_ONLY' or lab.config.seed != 42 or lab.config.trains != 1:
             raise ValueError('this entrypoint permits only the one-train seed-42 smoke, not a campaign')
         if digest(world_raw) != expected_world_digest or digest(protocol_raw) != expected_protocol_digest:
@@ -124,6 +124,17 @@ class CaptureSession:
         self.run_id, self.scope, self.resource = lab.run_id, scope, resource['resourceId']
         self.world_raw, self.protocol_raw, self.protocol_digest = world_raw, protocol_raw, expected_protocol_digest
         self.failed = False
+        self.structural_producer = structural_producer
+        self.targets = dict(TARGETS)
+        if structural_producer is not None:
+            if (structural_producer.scope != scope or structural_producer.run_id != lab.run_id
+                    or protocol.get('producer', {}).get('id') not in {'horizon.train001-cdu-kan-gradnorm-residual.v1','horizon.train001-cdu-kan-gradnorm-residual.v2'}):
+                raise ValueError('scoped producer binding mismatch')
+            if database.exists():
+                raise ValueError('derived producer state requires a fresh journal')
+            self.targets.update({'K15': ('curvature_mean','structural-index'),
+                                 'K60': ('curvature_mean','structural-index'),
+                                 'U30': ('uncertainty_mean','index-not-calibrated-variance')})
         database.parent.mkdir(parents=True, exist_ok=True)
         if not database.exists():
             fd = os.open(database, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600); os.close(fd)
@@ -149,6 +160,9 @@ class CaptureSession:
                         'modelDigest': model.model_digest, 'mode': mode,
                         'sourceClass': 'DIRECT_SIMULATOR_PRODUCER_NOT_HSP_ADMISSION',
                         'evidenceClass': 'LOCAL_SIMULATOR_ORDERING_NOT_REMOTE_ATTESTED'}
+            if structural_producer is not None:
+                metadata['producerId'] = protocol['producer']['id']
+                metadata['producerCheckpointDigest'] = structural_producer.checkpoint_digest
             if head:
                 if parse(head[0]) != metadata:
                     self.db.close(); raise ValueError('capture binding/run/model changed; new database required')
@@ -202,15 +216,30 @@ class CaptureSession:
                 if row['kind']!='sensor' or row['train']!='T001' or row['uom']!=unit or not math.isfinite(row['value']):
                     raise ValueError('source measurement rejected')
                 values.append({'resourceId':self.resource,'metric':metric,'unit':unit,'value':row['value']})
+            if self.structural_producer is not None:
+                pressure=readings['T001_CDU.FEED.P.01']
+                if pressure['uom']!='kPa' or pressure['kind']!='sensor' or not math.isfinite(pressure['value']):
+                    self.failed=True; raise ValueError('pressure source rejected')
+                values.append({'resourceId':self.resource,'metric':pressure['tag'],'unit':'kPa','value':pressure['value']})
             existing=self.db.execute('SELECT payload FROM events WHERE object_key=?',('source:'+str(sim),)).fetchone()
             if existing:
-                if parse(existing[0])['measurements']!=values:
+                if parse(existing[0])['measurements'][:len(values)]!=values:
                     self.failed=True;raise ValueError('conflicting measurements at same simulation coordinate')
                 return
             prior=self.db.execute("SELECT MAX(sim_ns) FROM events WHERE kind='SOURCE'").fetchone()[0]
             if prior is not None and sim!=prior+1_000_000_000:
                 self.failed=True;raise ValueError('canonical one-second source gap or clock reset')
             available=wall()
+            if self.structural_producer is not None:
+                produced=self.structural_producer.observe(scope=self.scope,run_id=self.run_id,
+                    simulation_second=sim//1_000_000_000,
+                    observed_at_wall_ns=int(Decimal(str(datetime.fromisoformat(available.replace('Z','+00:00')).timestamp()))*1_000_000_000),
+                    values=[r['value'] for r in values],source_digest=digest(encoded(values)))
+                for metric,unit in [('curvature_mean','structural-index'),('uncertainty_mean','index-not-calibrated-variance')]:
+                    value=produced[metric]
+                    if not math.isfinite(value) or not 0<=value<=1:
+                        self.failed=True; raise ValueError('invalid derived index')
+                    values.append({'resourceId':self.resource,'metric':metric,'unit':unit,'value':value})
             self._append('SOURCE','source:'+str(sim),sim,{'schemaVersion':'horizon.dual-clock-source.v2',
                          'scope':self.scope,'runId':self.run_id,'simulationTimeNs':sim,
                          'observedAtWall':available,'availableAtWall':available,'measurements':values})
@@ -229,11 +258,13 @@ class CaptureSession:
                 raise
 
     def issue(self, target_id, horizon_seconds):
-        if target_id not in TARGETS or horizon_seconds not in (300,900,3600):
+        if target_id not in self.targets or horizon_seconds not in (300,900,1800,3600):
             raise ValueError('supported process target/horizon required; scoped structural producer not yet available')
+        if target_id in {'K15','K60','U30'} and horizon_seconds!={'K15':900,'K60':3600,'U30':1800}[target_id]:
+            raise ValueError('primary target horizon mismatch')
         with self.lab.lock:
             origin=self._clock();self.observe();issued_wall=wall()
-            metric,unit=TARGETS[target_id];window=nanos(self.model.window_s)
+            metric,unit=self.targets[target_id];window=nanos(self.model.window_s)
             sources=[]
             for seq,hashed,raw in self.db.execute(
                     "SELECT sequence,digest,payload FROM events WHERE kind='SOURCE' AND sim_ns BETWEEN ? AND ? ORDER BY sim_ns",(origin-window,origin)):

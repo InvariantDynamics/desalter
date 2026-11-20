@@ -50,3 +50,13 @@ threaded advancement barriers, reentrant clock mutation, immutable duplicates,
 receipt failure/orphans, conflicting samples, source gaps, journal tamper and
 unrelated-database refusal. No prospective skill result or primary Horizon
 readiness is implied by passing those software checks.
+
+The optional `structural_producer` adapter accepts only an explicitly versioned
+Train 001 CDU producer bound to the same scope/run. It adds observed pressure
+and the scoped `curvature_mean` and `uncertainty_mean` indices to each source
+record, binding the producer checkpoint in the immutable journal header. K15,
+K60 and U30 enforce their declared 900/3600/1800-second horizons. The source
+producer and checkpoint are owned by Orion's offline research implementation;
+they are not vendored here. Such sessions require a fresh journal because the
+stateful producer must start at coordinate zero. The seed-42 smoke restriction
+remains in place; this is not a campaign-seed bypass or a hosted activation.
