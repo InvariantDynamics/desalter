@@ -133,6 +133,9 @@ class CaptureSession:
             self.db.close();raise ValueError('not a dedicated capture database')
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.execute('PRAGMA synchronous=FULL')
+        self.db.execute('PRAGMA fullfsync=ON')  # requests F_FULLFSYNC on macOS
+        if self.db.execute('PRAGMA journal_mode').fetchone()[0]!='wal' or self.db.execute('PRAGMA synchronous').fetchone()[0]!=2:
+            self.db.close();raise ValueError('WAL/FULL capture durability configuration unavailable')
         self.db.execute('CREATE TABLE IF NOT EXISTS events (sequence INTEGER PRIMARY KEY, kind TEXT NOT NULL, object_key TEXT NOT NULL UNIQUE, run_id TEXT NOT NULL, sim_ns INTEGER NOT NULL, recorded_wall TEXT NOT NULL, previous_digest TEXT NOT NULL, payload BLOB NOT NULL, digest TEXT NOT NULL UNIQUE)')
         self.db.execute('CREATE INDEX IF NOT EXISTS event_clock ON events(kind,sim_ns)')
         self.db.execute('CREATE TABLE IF NOT EXISTS forecast_due (event_sequence INTEGER PRIMARY KEY, target_ns INTEGER NOT NULL, forecast_digest TEXT NOT NULL UNIQUE)')

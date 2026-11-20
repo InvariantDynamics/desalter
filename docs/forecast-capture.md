@@ -17,7 +17,8 @@ the exact target-time captured sensor sample. Source observations use cached
 rows without re-sampling sensors. Canonical advancement is always one simulated
 step followed by one capture; UI speed cannot change that observation schedule.
 
-A new dedicated SQLite database uses WAL and synchronous FULL, immutable event
+A new dedicated SQLite database verifies WAL and synchronous FULL, requests
+macOS fullfsync where supported, and uses immutable event
 triggers, scoped uniqueness and a hash chain. It never migrates unrelated data.
 Failures after a forecast but before its receipt halt the producer. Orphan
 forecasts cannot become outcomes or silently resume; preserve the database and

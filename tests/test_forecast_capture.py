@@ -39,7 +39,10 @@ def session(tmp_path,model=None,lab=None):
 
 
 def test_real_clock_forecast_receipt_precedes_future_observation_and_outcome(tmp_path):
-    c=session(tmp_path);c.advance(30)
+    c=session(tmp_path)
+    assert c.db.execute('PRAGMA journal_mode').fetchone()[0]=='wal'
+    assert c.db.execute('PRAGMA synchronous').fetchone()[0]==2
+    c.advance(30)
     receipt=c.issue('CDU_T',300)
     assert c._objects('OUTCOME') == []
     c.advance(300)
