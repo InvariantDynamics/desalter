@@ -6,15 +6,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from refinery_sim.core.stream import Stream
-from refinery_sim.integrations.adapters import build_simulation_catalog, propose_operation
-from refinery_sim.integrations.contracts import (
+from desalter.core.stream import Stream
+from desalter.integrations.adapters import build_simulation_catalog, propose_operation
+from desalter.integrations.contracts import (
     AuthorityDecision,
     AuthorityDecisionValue,
     ExecutionStatus,
 )
-from refinery_sim.demos.pump_incident import SimulatorPumpExecutor
-from refinery_sim.units.pump_train import DutyStandbyPumpTrain
+from desalter.demos.pump_incident import SimulatorPumpExecutor
+from desalter.units.pump_train import DutyStandbyPumpTrain
 
 NOW = datetime(2026, 8, 5, 18, 0, tzinfo=UTC)
 

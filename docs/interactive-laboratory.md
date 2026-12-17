@@ -7,7 +7,7 @@ final recovery section. Earlier sections retain the initial inspection state.
 Run from the refinery-simulation checkout:
 
 ```sh
-uv run python -m refinery_sim.lab.server --trains 64 --speed 10
+uv run python -m desalter.lab.server --trains 64 --speed 10
 ```
 
 Open http://127.0.0.1:8766/. The session starts paused. Run/Pause, single-step,
@@ -222,7 +222,7 @@ path. Full evidence is saved in the task outputs as `refinery-gpu-probe.json`,
 
 ## Hosted staging Laboratory
 
-The hosted runtime (`python -m refinery_sim.lab.hosted`) runs on Fly as
+The hosted runtime (`python -m desalter.lab.hosted`) runs on Fly as
 `fly-refinery-lab-staging`, with a persistent volume for HSP sequence and exact
 pending-envelope recovery. It starts paused with 64 trains. Process dynamics,
 manual modes and journal are held in memory and reset when this service restarts;

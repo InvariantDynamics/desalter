@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from refinery_sim.lab.degradation_study import Profile,run_case,validate_run,Observation
+from desalter.lab.degradation_study import Profile,run_case,validate_run,Observation
 
 
 def test_actual_multiplier_profile_units_and_bounds():
@@ -10,7 +10,7 @@ def test_actual_multiplier_profile_units_and_bounds():
 
 
 def test_confirmation_seeds_rejected_before_any_simulation(monkeypatch):
-    import refinery_sim.lab.degradation_study as module
+    import desalter.lab.degradation_study as module
     monkeypatch.setattr(module,'LabRuntime',lambda *_:pytest.fail('simulator constructed before admission'))
     for seed in [1301,71001,60001,1001]:
         with pytest.raises(ValueError,match='sealed'):run_case(seed,'fast-decay')
@@ -25,7 +25,7 @@ def test_observer_has_no_schedule_or_latent_truth_and_does_not_resample():
 
 
 def test_zero_dose_matches_healthy_with_fault_attached(monkeypatch):
-    import refinery_sim.lab.degradation_study as module
+    import desalter.lab.degradation_study as module
     original=module.Profile
     monkeypatch.setattr(module,'Profile',lambda case,onset:original(case,60))
     a=run_case(42,'healthy',duration=180,mode='mechanism');b=run_case(42,'zero-dose',duration=180,mode='mechanism')

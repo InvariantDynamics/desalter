@@ -1,4 +1,4 @@
-# Refinery Simulation Agent Guide
+# Desalter Agent Guide
 
 This repository is a simplified industrial simulation and evidence-generation
 surface. It is not a process-design package, safety system, or live equipment

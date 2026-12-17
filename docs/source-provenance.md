@@ -5,11 +5,11 @@
 - Source filename: `Petrochemical Refinery AI Simulation.zip`
 - SHA-256: `0409a78e5bfe4104b0aea33d1380c96cb5d38b4ab8dff2b5d5a352e5b4010a5d`
 - Imported on: 2026-08-05
-- Canonical payload selected: nested `refinery_sim.tar.gz`
+- Canonical payload selected: nested `desalter.tar.gz`
 
 The ZIP also contained two loose project copies that omitted the simulation
 subpackages and sample data. They were not imported. Generated
-`refinery_sim.egg-info` metadata and local virtual environments were also
+`desalter.egg-info` metadata and local virtual environments were also
 excluded. The original build plan is preserved at
 `docs/provenance/original-build-plan.md`.
 

@@ -9,8 +9,8 @@ import pandas as pd
 import pytest
 from pydantic import ValidationError
 
-from refinery_sim import Simulation
-from refinery_sim.integrations.adapters import (
+from desalter import Simulation
+from desalter.integrations.adapters import (
     DKM_REFINERY_OBSERVATION_SUBJECT,
     build_event_envelope,
     build_horizon_observation,
@@ -19,7 +19,7 @@ from refinery_sim.integrations.adapters import (
     build_simulation_catalog,
     propose_operation,
 )
-from refinery_sim.integrations.contracts import (
+from desalter.integrations.contracts import (
     EventEnvelope,
     EvidenceClass,
     ExecutionClass,
@@ -27,12 +27,12 @@ from refinery_sim.integrations.contracts import (
     make_event_id,
     payload_hash,
 )
-from refinery_sim.integrations.schema_export import export_schemas
-from refinery_sim.datalogger import schema as dataset_schema
-from refinery_sim.scenarios.loader import load_scenario
+from desalter.integrations.schema_export import export_schemas
+from desalter.datalogger import schema as dataset_schema
+from desalter.scenarios.loader import load_scenario
 
 ROOT = Path(__file__).parents[1]
-SCENARIO = ROOT / "refinery_sim" / "scenarios" / "normal_72h.yaml"
+SCENARIO = ROOT / "desalter" / "scenarios" / "normal_72h.yaml"
 NOW = datetime(2026, 8, 5, 20, 0, tzinfo=UTC)
 
 

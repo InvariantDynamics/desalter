@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import pytest
 
-from refinery_sim.control.pid import PID
-from refinery_sim.control.valve import Valve
-from refinery_sim.faults.library import (
+from desalter.control.pid import PID
+from desalter.control.valve import Valve
+from desalter.faults.library import (
     FAULT_TYPES, CatalystDecay, FeedChange, Fault, Fouling, PumpTrip,
     SensorBias, SensorDrift, UtilityLoss, ValveStiction,
 )
-from refinery_sim.faults.scheduler import Scheduler
+from desalter.faults.scheduler import Scheduler
 
 
 # ----------------------------------------------------------------- PID

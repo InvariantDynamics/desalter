@@ -1,10 +1,10 @@
 """Command-line interface (SPEC §7).
 
-    python -m refinery_sim run --scenario scenarios/normal_72h.yaml --out runs/normal/
-    python -m refinery_sim run --scenario scenarios/fault_campaign.yaml \
+    python -m desalter run --scenario scenarios/normal_72h.yaml --out runs/normal/
+    python -m desalter run --scenario scenarios/fault_campaign.yaml \
         --duration 259200 --dt 1.0 --out runs/faults/
-    python -m refinery_sim list-units
-    python -m refinery_sim validate-config --scenario scenarios/fault_campaign.yaml
+    python -m desalter list-units
+    python -m desalter validate-config --scenario scenarios/fault_campaign.yaml
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-# Unit types provided by refinery_sim.units (SPEC §2/§4). Listed here so the
+# Unit types provided by desalter.units (SPEC §2/§4). Listed here so the
 # CLI works even before the units subpackage is importable.
 KNOWN_UNIT_TYPES = [
     "CrudeUnit", "FluidCatCracker", "Hydrocracker", "DelayedCoker",
@@ -25,8 +25,8 @@ KNOWN_UNIT_TYPES = [
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="refinery_sim",
-        description="Petrochemical refinery simulator for AI world modeling")
+        prog="desalter",
+        description="Desalter: open-source refinery and petrochemical simulator for AI world modeling")
     sub = p.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="run a scenario")

@@ -504,7 +504,7 @@ def build_sequence_events(
                 sim_time_s=(
                     (receipt.completed_at or receipt.accepted_at) - config.start_at
                 ).total_seconds(),
-                source_id="refinery_sim.simulator-pump-executor",
+                source_id="desalter.simulator-pump-executor",
                 message=f"Simulator-only switchover {receipt.status}",
                 references=tuple(
                     reference
@@ -602,7 +602,7 @@ def _historian_frame(
 
 def _render_console(operator_data: dict[str, Any]) -> str:
     template = (
-        resource_files("refinery_sim.dcs")
+        resource_files("desalter.dcs")
         .joinpath("templates/operator_console.html")
         .read_text(encoding="utf-8")
     )

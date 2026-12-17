@@ -3,8 +3,8 @@ import math
 
 import pytest
 
-from refinery_sim.core.stream import Stream
-from refinery_sim.units import (AromaticsComplex, CrudeUnit, DelayedCoker,
+from desalter.core.stream import Stream
+from desalter.units import (AromaticsComplex, CrudeUnit, DelayedCoker,
                                 FluidCatCracker, Hydrocracker, Hydrotreater,
                                 NaphthaReformer, Polymerizer, SteamCracker,
                                 SulfurUnit)

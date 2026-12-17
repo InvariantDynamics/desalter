@@ -1,8 +1,8 @@
-# Refinery Simulation
+# Desalter
 
-A simplified-dynamics petroleum refinery and petrochemical simulator for
-synthetic data generation, world-model experiments, and governed physical-world
-interface demonstrations.
+Desalter is a simplified-dynamics petroleum refinery and petrochemical simulator
+for synthetic data generation, world-model experiments, and governed
+physical-world interface demonstrations.
 
 The repository deliberately separates six concerns:
 
@@ -76,36 +76,36 @@ Python 3.11+ and [uv](https://docs.astral.sh/uv/) are recommended.
 
 ```bash
 uv sync --extra dev
-uv run python -m refinery_sim list-units
-uv run python -m refinery_sim validate-config refinery_sim/scenarios/normal_72h.yaml
-uv run python -m refinery_sim run \
-  --scenario refinery_sim/scenarios/normal_72h.yaml \
+uv run python -m desalter list-units
+uv run python -m desalter validate-config desalter/scenarios/normal_72h.yaml
+uv run python -m desalter run \
+  --scenario desalter/scenarios/normal_72h.yaml \
   --duration 600 \
   --out runs/smoke
-uv run python -m refinery_sim export-world \
-  --scenario refinery_sim/scenarios/normal_72h.yaml \
+uv run python -m desalter export-world \
+  --scenario desalter/scenarios/normal_72h.yaml \
   --out outputs/refinery-world.json
 
 # Fail-safe path: produces evidence and a proposal, then stops.
-uv run python -m refinery_sim run-pump-demo --out runs/pump-proposal
+uv run python -m desalter run-pump-demo --out runs/pump-proposal
 
 # Explicit local approval: executes only against the in-process simulator.
-uv run python -m refinery_sim run-pump-demo \
+uv run python -m desalter run-pump-demo \
   --out runs/pump-approved \
   --approve-simulated-switchover
 
 # Verify hashes, typed artifacts, evidence lineage, authority, and readback.
-uv run python -m refinery_sim verify-pump-demo \
+uv run python -m desalter verify-pump-demo \
   --run-dir runs/pump-approved \
   --report runs/pump-approved/verification-report.json
 
 # Build a self-contained read-only DCS replay from the verified run.
-uv run python -m refinery_sim build-dcs-demo \
+uv run python -m desalter build-dcs-demo \
   --run-dir runs/pump-approved \
   --out runs/pump-dcs
 
 # Build four evidence-aware condition and abstention replays.
-uv run python -m refinery_sim build-condition-demo \
+uv run python -m desalter build-condition-demo \
   --run-dir runs/pump-approved \
   --out runs/pump-condition
 ```
@@ -190,7 +190,7 @@ models:
 
 ```bash
 make contracts
-uv run python -m refinery_sim export-contracts --out schemas --check
+uv run python -m desalter export-contracts --out schemas --check
 ```
 
 The integration surface includes:
@@ -215,7 +215,7 @@ pump or process unit as an application, data store, or control plane.
 ## Repository layout
 
 ```text
-refinery_sim/
+desalter/
   core/           simulation engine and process primitives
   units/          process-unit models
   control/        PID and valve dynamics

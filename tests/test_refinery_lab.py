@@ -4,7 +4,7 @@ import math
 import pytest
 from pydantic import ValidationError
 
-from refinery_sim.lab.runtime import LabCommand, LabConfig, LabRuntime, SCENARIOS
+from desalter.lab.runtime import LabCommand, LabConfig, LabRuntime, SCENARIOS
 
 
 def command(lab, action, target='', value=None):
@@ -95,7 +95,7 @@ def test_contract_rejects_nonfinite_and_unbounded_capacity():
 
 
 def test_hsp_transport_keeps_exact_pending_bytes_across_restart(tmp_path):
-    from refinery_sim.lab.transport import HSPFeed
+    from desalter.lab.transport import HSPFeed
     lab = LabRuntime(LabConfig(trains=2))
     feed = HSPFeed(sensor_id='refinery-test', token='not-a-live-token', state_path=tmp_path / 'feed.json')
     feed.prepare(lab.snapshot())
@@ -115,7 +115,7 @@ def test_hsp_transport_keeps_exact_pending_bytes_across_restart(tmp_path):
 
 def test_hsp_transport_requires_matching_remote_receipt(tmp_path):
     import json
-    from refinery_sim.lab.transport import HSPFeed
+    from desalter.lab.transport import HSPFeed
     lab = LabRuntime(LabConfig(trains=1))
     feed = HSPFeed(sensor_id='refinery-test', token='not-a-live-token', state_path=tmp_path / 'feed.json')
     requests = []
@@ -143,7 +143,7 @@ def test_hsp_transport_requires_matching_remote_receipt(tmp_path):
 
 
 def test_topology_uses_declared_process_streams_and_synthetic_provenance():
-    from refinery_sim.lab.topology import build_topology_envelopes
+    from desalter.lab.topology import build_topology_envelopes
     lab = LabRuntime(LabConfig(trains=2))
     envelopes = list(build_topology_envelopes(lab.snapshot(), 'topology-test'))
     assert len(envelopes) == 2

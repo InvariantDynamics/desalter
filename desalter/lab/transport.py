@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
 
-from refinery_sim.integrations.adapters import build_sensor_envelope
+from desalter.integrations.adapters import build_sensor_envelope
 
 ORIGIN = 'https://fly-orion-api-prod.fly.dev'
 
@@ -73,7 +73,7 @@ class HSPFeed:
             labels={'source_kind': 'simulator', 'evidence_class': 'synthetic',
                     'simulation_time_s': str(snapshot['time_s']), 'run_seed': str(snapshot['run_seed']),
                     'scan': str(snapshot['scan']), 'run_id': snapshot['run_id'],
-                    'model_revision': 'refinery_sim.lumped.v1'},
+                    'model_revision': 'desalter.lumped.v1'},
         )
         payload = envelope.model_dump(mode='json', exclude_none=True)
         # Per-measurement engineering units and resource identity are preserved.

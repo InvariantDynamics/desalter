@@ -131,7 +131,7 @@ class Simulation:
 
     # ------------------------------------------------------------------ build
     def _build(self) -> None:
-        from refinery_sim.units import UNIT_TYPES  # local import keeps core standalone
+        from desalter.units import UNIT_TYPES  # local import keeps core standalone
 
         for uspec in _cfg(self.config, "units", []) or []:
             utype = _cfg(uspec, "type")
@@ -170,8 +170,8 @@ class Simulation:
         if callable(getattr(raw, "update", None)):  # already a scheduler
             return raw
         try:
-            from refinery_sim.faults.library import Fault
-            from refinery_sim.faults.scheduler import Scheduler
+            from desalter.faults.library import Fault
+            from desalter.faults.scheduler import Scheduler
         except Exception:  # pragma: no cover - faults half unavailable
             return None
         if all(isinstance(f, Fault) for f in raw):
@@ -179,7 +179,7 @@ class Simulation:
         return None  # legacy dict fault specs handled stepwise
 
     def _build_control_loops(self) -> list[Any]:
-        from refinery_sim.control.loop import ControlLoop
+        from desalter.control.loop import ControlLoop
 
         loops: list[Any] = []
         for loop in _cfg(self.config, "control_loops", []) or []:
@@ -194,7 +194,7 @@ class Simulation:
         if logger is not None:
             return logger
         try:
-            from refinery_sim.datalogger.logger import BufferedLogger
+            from desalter.datalogger.logger import BufferedLogger
         except Exception:  # pragma: no cover - datalogger half unavailable
             return None
         run_config = _cfg(self.config, "run_config", {}) or {}
@@ -459,7 +459,7 @@ class Simulation:
         meta = {"dt": self.dt, "duration": self.duration, "sample_every": self.sample_every,
                 "units": {n: sorted(set(u.sensors()) | set(u.actuators()))
                           for n, u in self.units.items()},
-                "package": "refinery_sim", "version": "0.1.0"}
+                "package": "desalter", "version": "0.1.0"}
         p = out / "meta.json"
         p.write_text(json.dumps(meta, indent=2))
         files["meta"] = str(p)

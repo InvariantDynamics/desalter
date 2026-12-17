@@ -8,8 +8,8 @@ from dataclasses import dataclass
 from collections.abc import Callable
 import math,time
 import numpy as np
-from refinery_sim.lab.runtime import LabRuntime,LabConfig
-from refinery_sim.faults.library import CatalystDecay,SensorBias,UtilityLoss
+from desalter.lab.runtime import LabRuntime,LabConfig
+from desalter.faults.library import CatalystDecay,SensorBias,UtilityLoss
 
 DEVELOPMENT_SEEDS=tuple(range(1201,1213))
 CASES=('healthy','zero-dose','slow-decay','medium-decay','fast-decay',

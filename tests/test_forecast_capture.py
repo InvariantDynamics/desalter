@@ -6,8 +6,8 @@ from pathlib import Path
 from threading import Event, Thread
 
 import pytest
-from refinery_sim.lab.forecast_capture import CaptureSession, encoded, digest
-from refinery_sim.lab.runtime import LabRuntime, LabConfig
+from desalter.lab.forecast_capture import CaptureSession, encoded, digest
+from desalter.lab.runtime import LabRuntime, LabConfig
 
 
 class Model:

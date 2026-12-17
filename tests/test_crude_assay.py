@@ -2,7 +2,7 @@
 import pytest
 from pydantic import ValidationError
 
-from refinery_sim.thermo import (CRUDE_SLATE, CrudeAssay, DistillationPoint,
+from desalter.thermo import (CRUDE_SLATE, CrudeAssay, DistillationPoint,
                                  characterize, default_cut_points,
                                  mean_molecular_weight, specific_gravity)
 

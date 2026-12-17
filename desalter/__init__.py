@@ -1,4 +1,4 @@
-"""refinery_sim: petrochemical refinery simulator for AI world modeling."""
+"""desalter: open-source refinery and petrochemical simulator for AI world modeling."""
 from .core.engine import RunResult, Simulation  # noqa: F401
 from .core.stream import Stream  # noqa: F401
 from .core.unit import UnitBase  # noqa: F401

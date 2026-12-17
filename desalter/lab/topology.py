@@ -2,7 +2,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
-from refinery_sim.scenarios.loader import load_scenario
+from desalter.scenarios.loader import load_scenario
 
 
 def build_topology_envelopes(snapshot: dict, sensor_id: str, start_sequence: int = 1):

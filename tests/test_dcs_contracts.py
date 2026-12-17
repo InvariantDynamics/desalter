@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import ValidationError
 
-from refinery_sim.dcs.alarms import AlarmEngine
-from refinery_sim.dcs.contracts import (
+from desalter.dcs.alarms import AlarmEngine
+from desalter.dcs.contracts import (
     DcsAlarmDefinition,
     DcsAlarmDirection,
     DcsAlarmState,

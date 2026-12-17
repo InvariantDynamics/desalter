@@ -163,8 +163,8 @@ class SimulatorPumpExecutor:
             None,
         )
         errors: list[str] = []
-        if self.interface.environment != "simulation" or self.interface.provider != "refinery_sim":
-            errors.append("executor accepts only a refinery_sim simulation interface")
+        if self.interface.environment != "simulation" or self.interface.provider != "desalter":
+            errors.append("executor accepts only a desalter simulation interface")
         if operation is None or operation.execution_class != "approval_required":
             errors.append("interface does not expose the approval-required atomic switchover")
         if proposal.resource_id != self.interface.resource_id:
@@ -414,7 +414,7 @@ def _readback_observations(
             "max_vibration_rms_mm_s": config.recovery.max_vibration_rms_mm_s,
         },
         confidence=0.95,
-        source_ref="refinery_sim://post-intervention-readback",
+        source_ref="desalter://post-intervention-readback",
         input_refs=(observation.observation_id for observation in supporting),
     )
     return supporting, aggregate
@@ -529,7 +529,7 @@ def run_pump_incident(
                     "consecutive_samples": consecutive,
                 },
                 confidence=0.88,
-                source_ref="refinery_sim://condition-observer/p101",
+                source_ref="desalter://condition-observer/p101",
                 input_refs=inputs,
             )
             observations.append(anomaly_observation)

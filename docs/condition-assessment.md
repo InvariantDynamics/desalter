@@ -73,7 +73,7 @@ artifact digest.
 ## Build
 
 ```bash
-uv run python -m refinery_sim build-condition-demo \
+uv run python -m desalter build-condition-demo \
   --run-dir runs/pump-approved \
   --out runs/pump-condition
 ```
