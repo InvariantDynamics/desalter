@@ -15,10 +15,10 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from refinery_sim.core.engine import Simulation, normalize_config
-from refinery_sim.control.loop import ControlLoop
-from refinery_sim.faults.library import FAULT_TYPES
-from refinery_sim.scenarios.loader import load_scenario
+from desalter.core.engine import Simulation, normalize_config
+from desalter.control.loop import ControlLoop
+from desalter.faults.library import FAULT_TYPES
+from desalter.scenarios.loader import load_scenario
 
 SCENARIOS = {
     'baseline': ('Normal operation', None, 'CDU', {}),

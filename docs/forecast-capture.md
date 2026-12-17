@@ -1,6 +1,6 @@
 # Local Train 001 dual-clock capture producer
 
-`refinery_sim.lab.forecast_capture` adds an opt-in local producer around the
+`desalter.lab.forecast_capture` adds an opt-in local producer around the
 existing laboratory. Default hosted/local lab behavior is unchanged: no capture
 module is wired into the server or tick loop.
 

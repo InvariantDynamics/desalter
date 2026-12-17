@@ -1,6 +1,6 @@
 from email.message import Message
 
-from refinery_sim.lab.hosted import authorized
+from desalter.lab.hosted import authorized
 
 
 def test_hosted_service_requires_credential_and_bound_identity():

@@ -178,8 +178,8 @@
       "type": "array"
     },
     "provider": {
-      "const": "refinery_sim",
-      "default": "refinery_sim",
+      "const": "desalter",
+      "default": "desalter",
       "title": "Provider",
       "type": "string"
     },

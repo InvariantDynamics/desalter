@@ -15,7 +15,7 @@ fault events as training data for AI world models.
   labeled abnormal/fault events
 
 ## Architecture
-`refinery_sim/` package:
+`desalter/` package:
 1. `core/` — thermo-lite (pseudo-component properties, ideal-ish flashes),
    unit base class (state, step(dt), sensors, actuators, faults), stream/connectors
 2. `units/` — CDU, VDU, FCC, hydrocracker, coker, hydrotreater, reformer, amine/Claus,
@@ -27,7 +27,7 @@ fault events as training data for AI world models.
 6. `datalogger/` — time-stamped sensor/composition/control/fault-label recording
    → Parquet/CSV + JSON metadata schema (units, tag dictionary, sampling rate)
 7. `scenarios/` — config-driven runs (normal ops, ramp, fault injection campaigns)
-8. `cli.py` — `python -m refinery_sim run --scenario x --duration 72h --dt 1s --out data/`
+8. `cli.py` — `python -m desalter run --scenario x --duration 72h --dt 1s --out data/`
 
 ## Stage-Gate Workflow
 - Stage 1 (design): one `plan` subagent → data schema + model equations spec (validate before coding)
@@ -41,4 +41,4 @@ fault events as training data for AI world models.
 - No web/artifact skills needed (deliverable = code + data files)
 
 ## Deliverables
-- `/mnt/agents/output/refinery_sim/` (package) + sample run dataset + README
+- `/mnt/agents/output/desalter/` (package) + sample run dataset + README

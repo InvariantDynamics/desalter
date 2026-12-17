@@ -162,7 +162,7 @@ def build_horizon_observation(
             evidence_class=evidence_class,
             artifact_refs=tuple(artifacts),
         ),
-        observer_package="refinery_sim.integrations",
+        observer_package="desalter.integrations",
         observer_version=observer_version,
         input_ref=f"{handoff.subject}#{handoff.sequence}:{telemetry.name}",
     )
@@ -211,10 +211,10 @@ def build_derived_observation(
         confidence=confidence,
         provenance=Provenance(
             source_ref=source_ref,
-            imported_from="refinery_sim://derived-observation",
+            imported_from="desalter://derived-observation",
             evidence_class=EvidenceClass.DERIVED,
         ),
-        observer_package="refinery_sim.integrations",
+        observer_package="desalter.integrations",
         observer_version=observer_version,
         input_ref=",".join(ordered_inputs),
     )
@@ -350,7 +350,7 @@ def build_typed_asset_interface(
         "resource_id": resource_id,
         "resource_type_id": f"refinery.{unit_type}",
         "display_name": unit_name,
-        "provider": "refinery_sim",
+        "provider": "desalter",
         "resource_class": "physical_asset",
         "labels": {"simulated": "true", "unit_type": type(unit).__name__},
         "operations": [cast(JsonValue, operation.model_dump(mode="json")) for operation in operations],

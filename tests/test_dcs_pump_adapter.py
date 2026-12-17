@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from refinery_sim.cli import main
-from refinery_sim.dcs.contracts import DcsPackageManifest
-from refinery_sim.dcs.pump_adapter import build_pump_dcs_package
-from refinery_sim.demos.pump_incident import load_pump_incident_config, run_pump_incident
-from refinery_sim.integrations.contracts import AuthorityDecision, AuthorityDecisionValue
+from desalter.cli import main
+from desalter.dcs.contracts import DcsPackageManifest
+from desalter.dcs.pump_adapter import build_pump_dcs_package
+from desalter.demos.pump_incident import load_pump_incident_config, run_pump_incident
+from desalter.integrations.contracts import AuthorityDecision, AuthorityDecisionValue
 
 ROOT = Path(__file__).parents[1]
-SCENARIO = ROOT / "refinery_sim" / "scenarios" / "pump_incident.yaml"
+SCENARIO = ROOT / "desalter" / "scenarios" / "pump_incident.yaml"
 
 
 def approve(proposal):

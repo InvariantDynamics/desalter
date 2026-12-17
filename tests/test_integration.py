@@ -12,13 +12,13 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from refinery_sim import Simulation, Stream, UnitBase, run_scenario
-from refinery_sim.control.loop import ControlLoop
-from refinery_sim.datalogger import schema
-from refinery_sim.faults.scheduler import Scheduler
-from refinery_sim.scenarios.loader import load_scenario
+from desalter import Simulation, Stream, UnitBase, run_scenario
+from desalter.control.loop import ControlLoop
+from desalter.datalogger import schema
+from desalter.faults.scheduler import Scheduler
+from desalter.scenarios.loader import load_scenario
 
-SCEN = Path(__file__).parents[1] / "refinery_sim" / "scenarios"
+SCEN = Path(__file__).parents[1] / "desalter" / "scenarios"
 
 
 @pytest.fixture(scope="module")

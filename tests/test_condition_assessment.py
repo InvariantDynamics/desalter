@@ -9,15 +9,15 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from refinery_sim.analytics.contracts import AssetConditionAssessment
-from refinery_sim.analytics.pump_replay import (
+from desalter.analytics.contracts import AssetConditionAssessment
+from desalter.analytics.pump_replay import (
     build_pump_condition_package,
     build_pump_condition_replay,
     write_condition_replay_package,
 )
-from refinery_sim.cli import main
-from refinery_sim.demos.pump_incident import load_pump_incident_config, run_pump_incident
-from refinery_sim.integrations.contracts import (
+from desalter.cli import main
+from desalter.demos.pump_incident import load_pump_incident_config, run_pump_incident
+from desalter.integrations.contracts import (
     AuthorityDecision,
     AuthorityDecisionValue,
     Observation,
@@ -25,7 +25,7 @@ from refinery_sim.integrations.contracts import (
 )
 
 ROOT = Path(__file__).parents[1]
-SCENARIO = ROOT / "refinery_sim" / "scenarios" / "pump_incident.yaml"
+SCENARIO = ROOT / "desalter" / "scenarios" / "pump_incident.yaml"
 
 
 def approve(proposal):

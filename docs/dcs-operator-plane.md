@@ -87,7 +87,7 @@ interface.
 ## Build and inspect
 
 ```bash
-uv run python -m refinery_sim build-dcs-demo \
+uv run python -m desalter build-dcs-demo \
   --run-dir runs/pump-approved \
   --out runs/pump-dcs
 

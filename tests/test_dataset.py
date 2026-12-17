@@ -6,11 +6,11 @@ import json
 import pandas as pd
 import pytest
 
-from refinery_sim.datalogger import schema
-from refinery_sim.datalogger.logger import BufferedLogger
-from refinery_sim.datalogger.tags import is_valid_tag, make_tag, parse_tag
-from refinery_sim.faults.library import Fouling, SensorBias
-from refinery_sim.scenarios.loader import load_scenario
+from desalter.datalogger import schema
+from desalter.datalogger.logger import BufferedLogger
+from desalter.datalogger.tags import is_valid_tag, make_tag, parse_tag
+from desalter.faults.library import Fouling, SensorBias
+from desalter.scenarios.loader import load_scenario
 
 
 # --------------------------------------------------------------- mock engine
@@ -155,7 +155,7 @@ class TestScenarioLoader:
     @pytest.mark.parametrize("name", ["normal_72h", "fault_campaign"])
     def test_packaged_scenarios_load(self, name):
         from pathlib import Path
-        path = Path(__file__).parents[1] / "refinery_sim" / "scenarios" / f"{name}.yaml"
+        path = Path(__file__).parents[1] / "desalter" / "scenarios" / f"{name}.yaml"
         cfg = load_scenario(path)
         assert cfg.duration_s == 259200.0
         assert cfg.dt == 1.0 and cfg.sample_every == 60
@@ -165,7 +165,7 @@ class TestScenarioLoader:
 
     def test_fault_campaign_covers_all_fault_types(self):
         from pathlib import Path
-        path = Path(__file__).parents[1] / "refinery_sim" / "scenarios" / "fault_campaign.yaml"
+        path = Path(__file__).parents[1] / "desalter" / "scenarios" / "fault_campaign.yaml"
         cfg = load_scenario(path)
         types = {f.fault_type for f in cfg.faults}
         assert len(types) >= 6

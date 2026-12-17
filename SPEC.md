@@ -1,4 +1,4 @@
-# SPEC.md — refinery_sim: Petrochemical Refinery Simulator for AI World Modeling
+# SPEC.md — desalter: Petrochemical Refinery Simulator for AI World Modeling
 
 ## 1. Purpose
 A Python package simulating a full refinery + petrochemical complex with simplified
@@ -10,9 +10,9 @@ No heavy thermo libraries (no CoolProp/thermo) — everything self-contained.
 
 ## 2. Package layout
 ```
-refinery_sim/
+desalter/
 ├── __init__.py            # exports: Simulation, run_scenario
-├── __main__.py            # python -m refinery_sim run ...
+├── __main__.py            # python -m desalter run ...
 ├── core/
 │   ├── components.py      # pseudo-component slate & property mixing
 │   ├── stream.py          # Stream: flow (kg/s), T (K), P (kPa), composition (mass frac dict)
@@ -152,9 +152,9 @@ pseudo-component list, dt, sampling rate, package version.
 
 ## 7. CLI
 ```
-python -m refinery_sim run --scenario scenarios/normal_72h.yaml --out runs/normal/
-python -m refinery_sim run --scenario scenarios/fault_campaign.yaml --duration 259200 --dt 1.0 --out runs/faults/
-python -m refinery_sim list-units
+python -m desalter run --scenario scenarios/normal_72h.yaml --out runs/normal/
+python -m desalter run --scenario scenarios/fault_campaign.yaml --duration 259200 --dt 1.0 --out runs/faults/
+python -m desalter list-units
 ```
 
 ## 8. Acceptance criteria (verifier checklist)

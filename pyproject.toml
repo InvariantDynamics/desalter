@@ -3,9 +3,11 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "refinery_sim"
+name = "desalter"
 version = "0.1.0"
-description = "Petrochemical refinery simulator for AI world modeling"
+description = "Open-source refinery and petrochemical simulator for AI world modeling"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
@@ -20,13 +22,13 @@ dev = ["pytest>=8"]
 nats = ["nats-py>=2.10,<3"]
 
 [project.scripts]
-refinery-sim = "refinery_sim.cli:main"
+desalter = "desalter.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["refinery_sim*"]
+include = ["desalter*"]
 
 [tool.setuptools.package-data]
-refinery_sim = ["scenarios/*.yaml", "dcs/templates/*.html", "lab/*.html"]
+desalter = ["scenarios/*.yaml", "dcs/templates/*.html", "lab/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

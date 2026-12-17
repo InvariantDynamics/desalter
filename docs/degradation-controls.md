@@ -1,6 +1,6 @@
 # FCC development source qualification
 
-`refinery_sim.lab.degradation_study` is an opt-in local research adapter over the
+`desalter.lab.degradation_study` is an opt-in local research adapter over the
 existing LabRuntime, FCC and PID loops. It changes no default process equations,
 hosted route, credentials, permissions or physical equipment interface.
 

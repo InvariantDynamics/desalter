@@ -23,7 +23,7 @@ must not mutate the input stream.
 
 ## Crude assay
 
-`refinery_sim.thermo.assay.CrudeAssay` is a Pydantic model with:
+`desalter.thermo.assay.CrudeAssay` is a Pydantic model with:
 
 - `api_gravity`, `sulfur_wt_pct`, `h2s_wt_pct`;
 - a cumulative TBP curve (`temperature_k`, `cumulative_mass_pct`), validated

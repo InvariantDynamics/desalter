@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from refinery_sim.demos.pump_incident import load_pump_incident_config, run_pump_incident
-from refinery_sim.integrations.contracts import (
+from desalter.demos.pump_incident import load_pump_incident_config, run_pump_incident
+from desalter.integrations.contracts import (
     AuthorityDecision,
     AuthorityDecisionValue,
     EvidenceClass,
@@ -16,7 +16,7 @@ from refinery_sim.integrations.contracts import (
 )
 
 ROOT = Path(__file__).parents[1]
-SCENARIO = ROOT / "refinery_sim" / "scenarios" / "pump_incident.yaml"
+SCENARIO = ROOT / "desalter" / "scenarios" / "pump_incident.yaml"
 
 
 def approve(proposal):

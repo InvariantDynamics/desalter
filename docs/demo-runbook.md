@@ -37,10 +37,10 @@ This is the fail-safe default. It creates evidence and a governed proposal but
 leaves P-101 as the duty pump.
 
 ```bash
-uv run python -m refinery_sim run-pump-demo \
+uv run python -m desalter run-pump-demo \
   --out runs/pump-proposal
 
-uv run python -m refinery_sim verify-pump-demo \
+uv run python -m desalter verify-pump-demo \
   --run-dir runs/pump-proposal \
   --report runs/pump-proposal/verification-report.json
 ```
@@ -53,11 +53,11 @@ The approval flag creates a simulated shift-supervisor decision. It does not
 contact an identity provider, policy service, gateway, or physical controller.
 
 ```bash
-uv run python -m refinery_sim run-pump-demo \
+uv run python -m desalter run-pump-demo \
   --out runs/pump-approved \
   --approve-simulated-switchover
 
-uv run python -m refinery_sim verify-pump-demo \
+uv run python -m desalter verify-pump-demo \
   --run-dir runs/pump-approved \
   --report runs/pump-approved/verification-report.json
 ```
@@ -76,7 +76,7 @@ make demo
 Build the analytical condition package from the verified run:
 
 ```bash
-uv run python -m refinery_sim build-condition-demo \
+uv run python -m desalter build-condition-demo \
   --run-dir runs/pump-approved \
   --out runs/pump-condition
 ```
@@ -95,7 +95,7 @@ Build the operator package only after the source demo passes offline
 verification:
 
 ```bash
-uv run python -m refinery_sim build-dcs-demo \
+uv run python -m desalter build-dcs-demo \
   --run-dir runs/pump-approved \
   --out runs/pump-dcs
 ```

@@ -1,7 +1,7 @@
 """Engine mass-closure test: minimal CDU -> FCC topology (SPEC §3.4, §8.2)."""
 import pytest
 
-from refinery_sim.core.engine import Simulation
+from desalter.core.engine import Simulation
 
 CONFIG = {
     "dt": 1.0,

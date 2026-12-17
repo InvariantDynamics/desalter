@@ -1,9 +1,9 @@
 """ThermoProvider seam: ideal Raoult's law contract and invariants."""
 import pytest
 
-from refinery_sim.core.components import COMPONENTS
-from refinery_sim.core.stream import Stream
-from refinery_sim.thermo import IdealThermo, PhaseState, ThermoProvider
+from desalter.core.components import COMPONENTS
+from desalter.core.stream import Stream
+from desalter.thermo import IdealThermo, PhaseState, ThermoProvider
 
 
 def test_ideal_implements_provider_protocol():

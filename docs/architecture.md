@@ -115,7 +115,7 @@ pumps do not expose start or stop controls. The operation requires evidence,
 an allowed decision by the required role, an unexpired proposal, and an
 available standby pump.
 
-There is one in-process executor bounded to `provider=refinery_sim` and
+There is one in-process executor bounded to `provider=desalter` and
 `environment=simulation`. It performs no network writes, cannot target real
 equipment, and applies only that atomic operation. Default execution still
 stops at the proposal; a distinct CLI flag creates a simulated authority

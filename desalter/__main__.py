@@ -1,4 +1,4 @@
-"""``python -m refinery_sim`` entry point (SPEC §7)."""
+"""``python -m desalter`` entry point (SPEC §7)."""
 
 from .cli import main
 

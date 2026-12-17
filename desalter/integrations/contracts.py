@@ -334,7 +334,7 @@ class TypedAssetInterface(ContractModel):
     resource_id: str = Field(min_length=1)
     resource_type_id: str = Field(min_length=1)
     display_name: str = Field(min_length=1)
-    provider: Literal["refinery_sim"] = "refinery_sim"
+    provider: Literal["desalter"] = "desalter"
     resource_class: Literal["physical_asset"] = "physical_asset"
     labels: dict[str, str] = Field(default_factory=dict)
     operations: tuple[TypedOperation, ...]

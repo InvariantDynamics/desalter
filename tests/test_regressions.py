@@ -11,17 +11,17 @@ import math
 import pandas as pd
 import pytest
 
-from refinery_sim import Simulation
-from refinery_sim.core.stream import Stream
-from refinery_sim.datalogger import schema
-from refinery_sim.faults.library import UtilityLoss, ValveStiction
-from refinery_sim.scenarios.loader import load_scenario
-from refinery_sim.units.fcc import FluidCatCracker
-from refinery_sim.units.hydrocracker import Hydrocracker
+from desalter import Simulation
+from desalter.core.stream import Stream
+from desalter.datalogger import schema
+from desalter.faults.library import UtilityLoss, ValveStiction
+from desalter.scenarios.loader import load_scenario
+from desalter.units.fcc import FluidCatCracker
+from desalter.units.hydrocracker import Hydrocracker
 
 from pathlib import Path
 
-SCEN = Path(__file__).parents[1] / "refinery_sim" / "scenarios"
+SCEN = Path(__file__).parents[1] / "desalter" / "scenarios"
 
 
 # ------------------------------------------------------- pandas 3 dtypes
