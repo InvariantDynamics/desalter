@@ -219,6 +219,7 @@ refinery_sim/
   core/           simulation engine and process primitives
   units/          process-unit models
   control/        PID and valve dynamics
+  thermo/         crude assay characterization and optional thermodynamic providers
   faults/         fault definitions and scheduler
   datalogger/     Parquet/CSV/metadata output
   scenarios/      validated scenario definitions
