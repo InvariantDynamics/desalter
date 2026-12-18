@@ -74,6 +74,10 @@ inspection evidence. Simulator truth is used only by the offline scorer.
 
 Python 3.11+ and [uv](https://docs.astral.sh/uv/) are recommended.
 
+A rigorous NeqSim-backed thermodynamic provider is optional and needs Java 17+:
+`uv sync --extra neqsim` (see [thermodynamic seam](docs/thermo-seam.md)). The
+default simulator is pure Python.
+
 ```bash
 uv sync --extra dev
 uv run python -m desalter list-units

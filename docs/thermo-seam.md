@@ -14,7 +14,9 @@ CrudeAssay (TBP, API, sulfur, H2S)
 
 Stream -> ThermoProvider.flash()        -> PhaseState (vapor, liquid, beta)
        -> ThermoProvider.properties()   -> ThermoProperties (MW, cp, density)
-       -> ThermoProvider.k_values()     -> {component: K}
+
+IdealThermo additionally exposes vapor_pressure() and k_values();
+NeqSimThermo additionally exposes k_values().
 ```
 
 A provider is a numerical backend only. It owns no simulator state, no control
@@ -61,14 +63,38 @@ solves Rachford-Rice by fixed-count bisection (deterministic), converts mole
 fractions back to mass fractions, and splits the mass flow using the molar
 vapor fraction and each phase's molecular weight.
 
+## NeqSim provider (optional)
+
+`NeqSimThermo` runs an SRK flash through [NeqSim](https://github.com/equinor/neqsim)
+(Apache-2.0, Equinor) via JPype. It is an optional extra because it needs a JVM:
+
+```bash
+export JAVA_HOME=/path/to/jdk   # Java 17 or newer
+uv sync --extra neqsim
+```
+
+The mapping is explicit:
+
+- pseudo-components become TBP fractions using `Tb` and `MW` from the slate
+  plus a documented representative specific gravity (`PSEUDO_COMPONENT_SG`);
+- real slate species (H2, H2S, ethylene, propylene) are added by name from
+  NeqSim's component database;
+- NeqSim pressures are bara, so `Stream.P` (kPa) is divided by 100;
+- phase compositions are read back by component index, not by NeqSim's
+  generated names, and converted to mass fractions.
+
+The JVM is process-global; instances share it. Tests under
+`tests/test_neqsim_provider.py` skip when the extra or JVM is absent, and CI
+runs them in a Java 17 job.
+
 ## Deliberately not implemented
 
-- No equation of state, liquid activity model, Poynting correction, or
-  critical behavior.
-- No enthalpy or energy balance; the provider returns density but not H.
+- No liquid activity model, Poynting correction, or critical behavior in the
+  ideal provider (NeqSim supplies EOS behavior when the extra is installed).
+- No enthalpy or energy balance; the providers return density but not H.
 - No pseudo-component property generation beyond the fixed slate.
 - No contaminant partitioning beyond total H2S and sulfur metadata.
 
-The next step replaces `IdealThermo` with a NeqSim-backed provider (Apache-2.0)
-behind the same protocol, and uses DWSIM out of process as a validation oracle.
-The assay interface stays the same; only the characterization backend changes.
+The next step is assay-driven pseudo-component generation and an energy
+balance, so the rigorous provider can drive a real CDU column. DWSIM remains
+the out-of-process validation oracle.

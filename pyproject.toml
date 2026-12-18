@@ -20,6 +20,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 nats = ["nats-py>=2.10,<3"]
+neqsim = [
+    "neqsim>=3.32.0",
+]
 
 [project.scripts]
 desalter = "desalter.cli:main"

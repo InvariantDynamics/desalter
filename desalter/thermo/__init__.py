@@ -9,6 +9,7 @@ from .assay import (CRUDE_SLATE, H2S_COMPONENT, AssaySplit, CrudeAssay,
                     default_cut_points, mean_molecular_weight,
                     specific_gravity)
 from .ideal import IdealThermo
+from .neqsim import NeqSimThermo
 from .provider import PhaseState, ThermoProperties, ThermoProvider
 
 __all__ = [
@@ -18,6 +19,7 @@ __all__ = [
     "CrudeAssay",
     "DistillationPoint",
     "IdealThermo",
+    "NeqSimThermo",
     "PhaseState",
     "ThermoProperties",
     "ThermoProvider",
