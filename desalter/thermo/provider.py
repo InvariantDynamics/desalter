@@ -45,18 +45,12 @@ class ThermoProvider(Protocol):
     """Minimal seam a thermodynamic backend must satisfy.
 
     Implementations must be deterministic and must not mutate the input
-    stream.
+    stream. ``flash`` and ``properties`` are the only capabilities the
+    simulator core requires; providers may expose more (K-values, saturation
+    pressures) for diagnostics.
     """
 
     name: str
-
-    def vapor_pressure(self, component: str, T: float) -> float:
-        """Pure-component saturation pressure in kPa at T (K)."""
-        ...
-
-    def k_values(self, stream: Stream) -> dict[str, float]:
-        """Equilibrium K-values (y/x) for the stream's components."""
-        ...
 
     def flash(self, stream: Stream) -> PhaseState:
         """Isothermal-isobaric equilibrium flash at the stream's T and P."""

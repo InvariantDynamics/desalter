@@ -78,6 +78,29 @@ Acceptance now covered in tests:
 - Select a DKM spatial contract authority before implementing MeshFrame export.
 - Add replay comparison and information-gain metrics.
 
+## Phase 2C — rigorous fidelity track (in progress)
+
+Goal: make Desalter the most advanced open-source refinery simulator by
+composing a rigorous thermodynamic kernel with the existing deterministic
+operations and evidence layers, rather than reimplementing one.
+
+- [x] Thermo seam: `ThermoProvider` protocol with an ideal Raoult's law
+  implementation; crude assay model (TBP, API, sulfur, H2S) mapped onto the
+  slate.
+- [x] Optional NeqSim provider (SRK, TBP-fraction characterization) behind
+  `--extra neqsim`; Java 17+ is required only for that extra.
+- [ ] Assay-driven pseudo-component generation (N cuts, Riazi-Daubert
+  properties) replacing the fixed slate in the rigorous path.
+- [ ] Contaminant vector (S, N, metals, CCR, asphaltenes, TAN) on streams.
+- [ ] Enthalpy and energy balance; furnace and exchanger duties.
+- [ ] Rigorous CDU/VDU (MESH or NeqSim column), validated against DWSIM as an
+  out-of-process oracle.
+- [ ] Implicit/adaptive solver and Wegstein recycle convergence.
+
+Gates: ideal and NeqSim flash agree on golden cases within stated bands; mass
+and energy closure below 0.1%; deterministic replay preserved; the default
+lumped path stays pure Python and byte-identical.
+
 ## Phase 3 — observer network
 
 - Add synthetic camera, thermal, and LiDAR artifacts with calibration metadata.
