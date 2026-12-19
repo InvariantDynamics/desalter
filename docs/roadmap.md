@@ -99,6 +99,9 @@ operations and evidence layers, rather than reimplementing one.
   enthalpy in the ideal provider, NeqSim enthalpy in the rigorous provider.
   Reference states differ by design; only same-provider differences are
   meaningful.
+- [x] Unit-level energy accounting: implied furnace/cooler duties per unit,
+  exact closure identity with explicit stream-lag and mixing-defect terms,
+  0.1% closure gate on the settled reference config.
 - [ ] Rigorous CDU/VDU (MESH or NeqSim column), validated against DWSIM as an
   out-of-process oracle.
 - [ ] Implicit/adaptive solver and Wegstein recycle convergence.

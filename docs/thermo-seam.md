@@ -104,6 +104,30 @@ The JVM is process-global; instances share it. Tests under
 `tests/test_neqsim_provider.py` skip when the extra or JVM is absent, and CI
 runs them in a Java 17 job.
 
+## Energy accounting
+
+`desalter.thermo.energy` accounts enthalpy flows over a live `Simulation`
+state without feeding back into unit behavior. Per unit, the implied duty is
+`sum(H outputs) - sum(H inputs)` in kW; for non-reactive units that is the
+furnace or cooler duty, for reactors it lumps heat of reaction and holdup
+accumulation (the lumped models do not separate those terms).
+
+The flowsheet identity is exact by construction:
+
+```text
+sum(implied duties) = H_boundary_out - H_feeds + stream_lag + mixing_defect + residual
+```
+
+`stream_lag` is the engine's one-step input resolution and vanishes at steady
+state; `mixing_defect` is the enthalpy absorbed by temperature-averaged mixing
+(cp is nonlinear in T); `residual` is numerical identity error (~0). The 0.1 %
+closure gate runs on the settled CDU -> FCC reference config; the full
+scenario with continuous dynamics (coker cycle, catalyst decay) is bounded at
+0.5 % physical non-closure with the terms reported explicitly.
+
+Provider reference states differ (ideal: liquid at 298.15 K; NeqSim: internal
+reference), so only same-provider enthalpy differences enter the accounting.
+
 ## Deliberately not implemented
 
 - No liquid activity model, Poynting correction, or critical behavior in the
