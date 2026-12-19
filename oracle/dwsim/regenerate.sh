@@ -7,12 +7,18 @@ set -euo pipefail
 
 DWSIM_LIB=$(dirname "$(find /tmp/dwsim -name 'DWSIM.Automation.dll' | head -1)")
 echo "DWSIM assemblies: $DWSIM_LIB"
+OUT_DIR="$(pwd)/oracle/dwsim/out"
+mkdir -p "$OUT_DIR"
 
-REFS=(-r:"$DWSIM_LIB/DWSIM.Automation.dll" -r:"$DWSIM_LIB/DWSIM.Interfaces.dll")
-for dll in DWSIM.FlowsheetSolver DWSIM.SharedClasses DWSIM.Thermodynamics \
-           DWSIM.UnitOperations DWSIM.GlobalSettings DWSIM.Math; do
+REFS=(-r:"$DWSIM_LIB/DWSIM.Automation.dll" -r:"$DWSIM_LIB/DWSIM.Interfaces.dll"
+      -r:"$DWSIM_LIB/DWSIM.Thermodynamics.dll" -r:"$DWSIM_LIB/DWSIM.UnitOperations.dll")
+for dll in DWSIM.FlowsheetSolver DWSIM.SharedClasses DWSIM.SharedClassesCSharp \
+           DWSIM.GlobalSettings DWSIM.Math DWSIM.FlowsheetBase; do
   [ -f "$DWSIM_LIB/$dll.dll" ] && REFS+=(-r:"$DWSIM_LIB/$dll.dll")
 done
 
-mcs -out:/tmp/OracleCase.exe "${REFS[@]}" oracle/dwsim/OracleCase.cs
-MONO_PATH="$DWSIM_LIB" mono /tmp/OracleCase.exe oracle/dwsim/out
+# DWSIM resolves its databases relative to the process working directory,
+# so compile and run from the library directory.
+mcs -out:"$DWSIM_LIB/OracleCase.exe" "${REFS[@]}" oracle/dwsim/OracleCase.cs
+cd "$DWSIM_LIB"
+MONO_PATH="$DWSIM_LIB" mono OracleCase.exe "$OUT_DIR"

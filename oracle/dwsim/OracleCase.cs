@@ -1,66 +1,84 @@
 // DWSIM oracle regeneration driver (experimental).
 //
-// Builds a small flowsheet headless through DWSIM.Automation and writes the
-// result as JSON. v1 proves that DWSIM runs headless in CI with a heater +
-// flash drum on real database compounds; assay-grade pseudo-compound feeds
-// arrive once the pseudo-compound automation path is verified interactively.
+// v1 proves headless DWSIM operation in CI: a naphtha-range surrogate feed
+// (real database compounds) through a heater + flash drum, results exported
+// as JSON. The assay-grade fixture (pseudo-compound feed + distillation
+// column via DWSIM's DistillationColumn API) is the next iteration; the
+// connection pattern is documented in DWSIM.Automation.Tests.CSharp.
 using System;
 using System.IO;
 using System.Linq;
-using System.Text;
+using DWSIM.Interfaces.Enums.GraphicObjects;
+using DWSIM.Thermodynamics.Streams;
+using DWSIM.UnitOperations.Streams;
+using DWSIM.UnitOperations.UnitOperations;
 
 class OracleCase
 {
+    [STAThread]
     static int Main(string[] args)
     {
-        var outDir = args.Length > 0 ? args[0] : "oracle/dwsim/out";
+        var outDir = args.Length > 0 ? args[0] : "out";
         Directory.CreateDirectory(outDir);
 
         var interf = new DWSIM.Automation.Automation3();
         var sim = interf.CreateFlowsheet();
 
-        // Stand-in feed: a naphtha-range mixture of real compounds.
         sim.AddCompound("n-heptane");
         sim.AddCompound("n-octane");
         sim.AddCompound("n-nonane");
 
-        var feed = (DWSIM.Interfaces.IMaterialStream)sim.AddObject("MaterialStream", 50, 50, "FEED");
-        var heater = (DWSIM.Interfaces.IUnitOperation)sim.AddObject("Heater", 100, 50, "FURNACE");
-        var flash = (DWSIM.Interfaces.IUnitOperation)sim.AddObject("FlashTank", 150, 50, "FLASH");
-        var vapor = (DWSIM.Interfaces.IMaterialStream)sim.AddObject("MaterialStream", 200, 20, "VAPOR");
-        var liquid = (DWSIM.Interfaces.IMaterialStream)sim.AddObject("MaterialStream", 200, 80, "LIQUID");
+        var feed = (MaterialStream)sim.AddObject(ObjectType.MaterialStream, 50, 50, "FEED");
+        var hot = (MaterialStream)sim.AddObject(ObjectType.MaterialStream, 150, 50, "HOT");
+        var vapor = (MaterialStream)sim.AddObject(ObjectType.MaterialStream, 250, 20, "VAPOR");
+        var liquid = (MaterialStream)sim.AddObject(ObjectType.MaterialStream, 250, 80, "LIQUID");
+        var duty = (EnergyStream)sim.AddObject(ObjectType.EnergyStream, 100, 90, "DUTY");
+        var heater = (Heater)sim.AddObject(ObjectType.Heater, 100, 50, "FURNACE");
+        var flash = (FlashTank)sim.AddObject(ObjectType.FlashTank, 200, 50, "FLASH");
 
-        interf.ConnectObjects(feed.GraphicObject, heater.GraphicObject, -1, -1);
-        interf.ConnectObjects(heater.GraphicObject, flash.GraphicObject, -1, -1);
-        interf.ConnectObjects(flash.GraphicObject, vapor.GraphicObject, -1, -1);
-        interf.ConnectObjects(flash.GraphicObject, liquid.GraphicObject, -1, -1);
+        heater.ConnectFeedMaterialStream(feed, 0);
+        heater.ConnectProductMaterialStream(hot, 0);
+        heater.ConnectEnergyStream(duty);
+        flash.ConnectFeedMaterialStream(hot, 0);
+        flash.ConnectProductMaterialStream(vapor, 0);
+        flash.ConnectProductMaterialStream(liquid, 1);
 
-        sim.SetProperty("FEED", "PROP_MS_0", 320.0);          // T (K)
-        sim.SetProperty("FEED", "PROP_MS_2", 400000.0);       // P (Pa)
-        sim.SetProperty("FEED", "PROP_MS_1", 27.78);          // mass flow (kg/s)
-        sim.SetProperty("FEED", "PROP_MS_3", new double[] { 0.4, 0.4, 0.2 });
-        sim.SetProperty("FURNACE", "PROP_HU_2", 643.0);       // outlet T (K)
-        sim.SetProperty("FURNACE", "PROP_HU_1", 20000.0);     // dP (Pa)
+        sim.CreateAndAddPropertyPackage("Peng-Robinson (PR)");
 
-        sim.PropertyPackages.Clear();
-        sim.AddPropertyPackage("Peng-Robinson (PR)");
+        // 27.78 kg/s of a 40/40/20 wt% naphtha surrogate, 320 K, 400 kPa.
+        feed.SetTemperature(320.0);
+        feed.SetPressure(400000.0);
+        feed.SetMolarFlow(110.9 + 97.3 + 43.3);           // mol/s, consistent with below
+        feed.SetOverallCompoundMolarFlow("n-heptane", 110.9);
+        feed.SetOverallCompoundMolarFlow("n-octane", 97.3);
+        feed.SetOverallCompoundMolarFlow("n-nonane", 43.3);
 
-        interf.SolveFlowsheet(sim);
+        heater.CalcMode = Heater.CalculationMode.OutletTemperature;
+        heater.OutletTemperature = 643.0;
+        heater.DeltaP = 20000.0;
 
-        var heaterDuty = Convert.ToDouble(heater.GetPropertyValue("PROP_HU_0"));   // kW? (see notes)
-        var vaporFlow = Convert.ToDouble(vapor.GetPropertyValue("PROP_MS_1"));
-        var liquidFlow = Convert.ToDouble(liquid.GetPropertyValue("PROP_MS_1"));
+        interf.CalculateFlowsheet2(sim);
 
-        var json = new StringBuilder();
-        json.Append("{\n");
-        json.Append("  \"generator\": \"dwsim 9.0.5 headless smoke\",\n");
-        json.Append($"  \"vapor_flow_kg_s\": {vaporFlow},\n");
-        json.Append($"  \"liquid_flow_kg_s\": {liquidFlow},\n");
-        json.Append($"  \"heater_duty_raw\": {heaterDuty},\n");
-        json.Append("  \"note\": \"smoke run; assay-grade fixture regen is a follow-up\"\n");
-        json.Append("}\n");
-        File.WriteAllText(Path.Combine(outDir, "dwsim_smoke.json"), json.ToString());
-        Console.WriteLine(json.ToString());
+        double dutyKw = duty.EnergyFlow.GetValueOrDefault();
+        double heaterDuty = heater.Duty.GetValueOrDefault();
+        double vaporKgS = vapor.GetMassFlow().GetValueOrDefault();
+        double liquidKgS = liquid.GetMassFlow().GetValueOrDefault();
+        double vaporT = vapor.GetTemperature().GetValueOrDefault();
+
+        var json = string.Join("\n", new[]
+        {
+            "{",
+            "  \"generator\": \"dwsim 9.0.5 headless smoke\",",
+            $"  \"heater_duty_kw_energystream\": {dutyKw},",
+            $"  \"heater_duty_kw_unit\": {heaterDuty},",
+            $"  \"vapor_flow_kg_s\": {vaporKgS},",
+            $"  \"liquid_flow_kg_s\": {liquidKgS},",
+            $"  \"vapor_T_K\": {vaporT},",
+            "  \"note\": \"smoke run; assay-grade fixture regen is a follow-up\"",
+            "}"
+        });
+        File.WriteAllText(Path.Combine(outDir, "dwsim_smoke.json"), json + "\n");
+        Console.WriteLine(json);
         return 0;
     }
 }
