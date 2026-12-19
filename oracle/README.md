@@ -31,6 +31,21 @@ Recorded values (reference mid crude, 100 kg/s): furnace duty 92.9 MW,
 atmospheric flash 70.8% vapor at 643 K/180 kPa, VDU recovery 38.4% of
 atmospheric resid at 670 K/12 kPa.
 
+## The rigorous-column fixture
+
+`column_dwsim11.json` records a DWSIM 11 rigorous `DistillationColumn` with
+two side draws (`desalter.oracle.models.OracleColumnCase`, 34th generated
+schema): 20 stages, naphtha-VGO surrogate of four database compounds, PR
+package, Naphtali-Sandholm solver, condenser 2.0 MW and reboiler 3.9 MW.
+Regenerate with `regenerate.py --case column`.
+
+Known limitation: columns fed with assay pseudo-components do not converge in
+DWSIM 11.0.1's open build (Wang-Henke and Naphtali-Sandholm both fail, with or
+without side draws), so the recorded column case uses database compounds. The
+side-draw extraction, product ordering, and duty recording are validated; the
+assay-column convergence needs the DWSIM Plus Inside-Out solver or interactive
+column tuning.
+
 ## Current baseline
 
 `run_lumped_cdu` (the existing sharp-cut `CrudeUnit`) against

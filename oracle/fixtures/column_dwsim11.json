@@ -1,0 +1,95 @@
+{
+  "schema_id": "desalter.oracle/column-case@1",
+  "case_id": "column_dwsim11",
+  "provenance": {
+    "generator": "dwsim 11.0.1 (FluentAPI, rigorous DistillationColumn)",
+    "generated_at": "2026-12-19T17:11:27+00:00",
+    "source": "oracle/dwsim/regenerate.py --case column",
+    "interim": false,
+    "notes": "Recorded DWSIM 11 rigorous column with side draws on a database-compound surrogate; assay pseudo-component columns do not yet converge in the open build."
+  },
+  "property_package": "Peng-Robinson (PR)",
+  "feed": {
+    "T_K": 420.0,
+    "P_kPa": 500.0,
+    "components_mol_s": {
+      "N-heptane": 60.0,
+      "N-decane": 25.0,
+      "N-hexadecane": 10.0,
+      "N-eicosane": 5.0
+    }
+  },
+  "column": {
+    "stages": 20,
+    "feed_stage": 10,
+    "top_pressure_kPa": 500.0,
+    "column_pressure_drop_kPa": 10.0,
+    "condenser_spec": [
+      "Reflux Ratio",
+      2.0,
+      ""
+    ],
+    "reboiler_spec": [
+      "Product Molar Flow Rate",
+      60.0,
+      "mol/s"
+    ],
+    "side_draws": [
+      {
+        "name": "KERO",
+        "stage": 12,
+        "molar_flow_mol_s": 10.0
+      },
+      {
+        "name": "DIESEL",
+        "stage": 16,
+        "molar_flow_mol_s": 5.0
+      }
+    ],
+    "solving_method": "Naphtali-Sandholm"
+  },
+  "expected": {
+    "products": [
+      {
+        "stream": "TOP",
+        "role": "distillate",
+        "stage": null,
+        "mass_flow_kg_s": 2.505051206516166,
+        "molar_flow_mol_s": 24.999999999999954,
+        "T_K": 437.0635737373641
+      },
+      {
+        "stream": "BOTTOMS",
+        "role": "bottoms",
+        "stage": null,
+        "mass_flow_kg_s": 8.96353901437896,
+        "molar_flow_mol_s": 60.000000000000014,
+        "T_K": 485.64409203960577
+      },
+      {
+        "stream": "KERO",
+        "role": "side draw",
+        "stage": 12,
+        "mass_flow_kg_s": 1.1835558900701706,
+        "molar_flow_mol_s": 10.0,
+        "T_K": 451.61423037051713
+      },
+      {
+        "stream": "DIESEL",
+        "role": "side draw",
+        "stage": 16,
+        "mass_flow_kg_s": 0.5941658890347903,
+        "molar_flow_mol_s": 4.999999999999999,
+        "T_K": 452.4472902460247
+      }
+    ],
+    "condenser_duty_kW": 2005.1802484226805,
+    "reboiler_duty_kW": 3930.945701196967
+  },
+  "tolerances": {
+    "flow_rel": 0.05,
+    "tbp50_K": 15.0,
+    "duty_rel": 0.1,
+    "vapor_fraction_abs": 0.05
+  }
+}

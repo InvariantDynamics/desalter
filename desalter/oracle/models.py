@@ -117,4 +117,74 @@ class CduOracleCase(BaseModel):
     tolerances: OracleTolerances = Field(default_factory=OracleTolerances)
 
 
-ORACLE_SCHEMA_MODELS: tuple[type[BaseModel], ...] = (CduOracleCase,)
+COLUMN_FIXTURE_SCHEMA_ID = "desalter.oracle/column-case@1"
+
+
+class OracleColumnFeed(BaseModel):
+    """Column feed: database compounds with molar flows."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    T_K: float = Field(gt=0.0)
+    P_kPa: float = Field(gt=0.0)
+    components_mol_s: dict[str, float] = Field(min_length=2)
+
+
+class OracleSideDraw(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    stage: int = Field(ge=1)
+    molar_flow_mol_s: float = Field(gt=0.0)
+
+
+class OracleColumnSpec(BaseModel):
+    """Rigorous distillation column configuration."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    stages: int = Field(ge=3)
+    feed_stage: int = Field(ge=1)
+    top_pressure_kPa: float = Field(gt=0.0)
+    column_pressure_drop_kPa: float = Field(default=10.0, ge=0.0)
+    condenser_spec: tuple[str, float, str]
+    reboiler_spec: tuple[str, float, str]
+    side_draws: list[OracleSideDraw] = Field(default_factory=list)
+    solving_method: str = "Naphtali-Sandholm"
+
+
+class OracleColumnProduct(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    stream: str
+    role: Literal["distillate", "bottoms", "side draw"]
+    stage: int | None = None
+    mass_flow_kg_s: float = Field(ge=0.0)
+    molar_flow_mol_s: float = Field(ge=0.0)
+    T_K: float = Field(gt=0.0)
+
+
+class OracleColumnExpected(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    products: list[OracleColumnProduct] = Field(min_length=2)
+    condenser_duty_kW: float
+    reboiler_duty_kW: float
+
+
+class OracleColumnCase(BaseModel):
+    """One rigorous-column oracle case recorded from DWSIM."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_id: Literal[COLUMN_FIXTURE_SCHEMA_ID] = COLUMN_FIXTURE_SCHEMA_ID
+    case_id: str
+    provenance: OracleProvenance
+    property_package: str
+    feed: OracleColumnFeed
+    column: OracleColumnSpec
+    expected: OracleColumnExpected
+    tolerances: OracleTolerances = Field(default_factory=OracleTolerances)
+
+
+ORACLE_SCHEMA_MODELS: tuple[type[BaseModel], ...] = (CduOracleCase, OracleColumnCase)
