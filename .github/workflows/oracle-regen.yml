@@ -33,10 +33,11 @@ jobs:
           DOTNET_ROLL_FORWARD: LatestMajor
         run: |
           uv sync --extra dev --extra dwsim
-          uv run python oracle/dwsim/regenerate.py
+          uv run python oracle/dwsim/regenerate.py --case flash
+          uv run python oracle/dwsim/regenerate.py --case column
       - uses: actions/upload-artifact@v4
         with:
           name: dwsim-oracle-output
           path: |
             oracle/dwsim/out/
-            oracle/fixtures/cdu_basecase_dwsim11.json
+            oracle/fixtures/

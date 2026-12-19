@@ -111,6 +111,11 @@ operations and evidence layers, rather than reimplementing one.
 - [x] Equilibrium heater duty basis: `heater_duty_kw` includes the heat of
   vaporization; agrees with the recorded DWSIM furnace duty within 6%
   (ideal 5.1%, SRK 6.2%) where the net implied duty is 35% low.
+- [x] Rigorous-column fixture with side draws: recorded DWSIM 11
+  `DistillationColumn` case (`column_dwsim11.json`) on a database-compound
+  surrogate with two side draws, product ordering, and duties. Assay
+  pseudo-component columns still fail to converge in the open DWSIM build
+  and are documented as the remaining gap.
 - [x] Solver upgrade: opt-in instant propagation (zero stream lag) and
   Wegstein recycle convergence with snapshot/restore around iterations;
   default lagged path unchanged and byte-identical.

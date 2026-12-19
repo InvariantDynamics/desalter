@@ -1,0 +1,337 @@
+{
+  "$defs": {
+    "OracleColumnExpected": {
+      "additionalProperties": false,
+      "properties": {
+        "condenser_duty_kW": {
+          "title": "Condenser Duty Kw",
+          "type": "number"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/$defs/OracleColumnProduct"
+          },
+          "minItems": 2,
+          "title": "Products",
+          "type": "array"
+        },
+        "reboiler_duty_kW": {
+          "title": "Reboiler Duty Kw",
+          "type": "number"
+        }
+      },
+      "required": [
+        "products",
+        "condenser_duty_kW",
+        "reboiler_duty_kW"
+      ],
+      "title": "OracleColumnExpected",
+      "type": "object"
+    },
+    "OracleColumnFeed": {
+      "additionalProperties": false,
+      "description": "Column feed: database compounds with molar flows.",
+      "properties": {
+        "P_kPa": {
+          "exclusiveMinimum": 0.0,
+          "title": "P Kpa",
+          "type": "number"
+        },
+        "T_K": {
+          "exclusiveMinimum": 0.0,
+          "title": "T K",
+          "type": "number"
+        },
+        "components_mol_s": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "minProperties": 2,
+          "title": "Components Mol S",
+          "type": "object"
+        }
+      },
+      "required": [
+        "T_K",
+        "P_kPa",
+        "components_mol_s"
+      ],
+      "title": "OracleColumnFeed",
+      "type": "object"
+    },
+    "OracleColumnProduct": {
+      "additionalProperties": false,
+      "properties": {
+        "T_K": {
+          "exclusiveMinimum": 0.0,
+          "title": "T K",
+          "type": "number"
+        },
+        "mass_flow_kg_s": {
+          "minimum": 0.0,
+          "title": "Mass Flow Kg S",
+          "type": "number"
+        },
+        "molar_flow_mol_s": {
+          "minimum": 0.0,
+          "title": "Molar Flow Mol S",
+          "type": "number"
+        },
+        "role": {
+          "enum": [
+            "distillate",
+            "bottoms",
+            "side draw"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stage"
+        },
+        "stream": {
+          "title": "Stream",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stream",
+        "role",
+        "mass_flow_kg_s",
+        "molar_flow_mol_s",
+        "T_K"
+      ],
+      "title": "OracleColumnProduct",
+      "type": "object"
+    },
+    "OracleColumnSpec": {
+      "additionalProperties": false,
+      "description": "Rigorous distillation column configuration.",
+      "properties": {
+        "column_pressure_drop_kPa": {
+          "default": 10.0,
+          "minimum": 0.0,
+          "title": "Column Pressure Drop Kpa",
+          "type": "number"
+        },
+        "condenser_spec": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Condenser Spec",
+          "type": "array"
+        },
+        "feed_stage": {
+          "minimum": 1,
+          "title": "Feed Stage",
+          "type": "integer"
+        },
+        "reboiler_spec": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Reboiler Spec",
+          "type": "array"
+        },
+        "side_draws": {
+          "items": {
+            "$ref": "#/$defs/OracleSideDraw"
+          },
+          "title": "Side Draws",
+          "type": "array"
+        },
+        "solving_method": {
+          "default": "Naphtali-Sandholm",
+          "title": "Solving Method",
+          "type": "string"
+        },
+        "stages": {
+          "minimum": 3,
+          "title": "Stages",
+          "type": "integer"
+        },
+        "top_pressure_kPa": {
+          "exclusiveMinimum": 0.0,
+          "title": "Top Pressure Kpa",
+          "type": "number"
+        }
+      },
+      "required": [
+        "stages",
+        "feed_stage",
+        "top_pressure_kPa",
+        "condenser_spec",
+        "reboiler_spec"
+      ],
+      "title": "OracleColumnSpec",
+      "type": "object"
+    },
+    "OracleProvenance": {
+      "additionalProperties": false,
+      "description": "Who generated the expected values and how.",
+      "properties": {
+        "generated_at": {
+          "title": "Generated At",
+          "type": "string"
+        },
+        "generator": {
+          "title": "Generator",
+          "type": "string"
+        },
+        "interim": {
+          "default": true,
+          "title": "Interim",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "generator",
+        "generated_at",
+        "source"
+      ],
+      "title": "OracleProvenance",
+      "type": "object"
+    },
+    "OracleSideDraw": {
+      "additionalProperties": false,
+      "properties": {
+        "molar_flow_mol_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Molar Flow Mol S",
+          "type": "number"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "stage": {
+          "minimum": 1,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "stage",
+        "molar_flow_mol_s"
+      ],
+      "title": "OracleSideDraw",
+      "type": "object"
+    },
+    "OracleTolerances": {
+      "additionalProperties": false,
+      "properties": {
+        "duty_rel": {
+          "default": 0.1,
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Duty Rel",
+          "type": "number"
+        },
+        "flow_rel": {
+          "default": 0.05,
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Flow Rel",
+          "type": "number"
+        },
+        "tbp50_K": {
+          "default": 15.0,
+          "exclusiveMinimum": 0.0,
+          "title": "Tbp50 K",
+          "type": "number"
+        },
+        "vapor_fraction_abs": {
+          "default": 0.05,
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Vapor Fraction Abs",
+          "type": "number"
+        }
+      },
+      "title": "OracleTolerances",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One rigorous-column oracle case recorded from DWSIM.",
+  "properties": {
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "column": {
+      "$ref": "#/$defs/OracleColumnSpec"
+    },
+    "expected": {
+      "$ref": "#/$defs/OracleColumnExpected"
+    },
+    "feed": {
+      "$ref": "#/$defs/OracleColumnFeed"
+    },
+    "property_package": {
+      "title": "Property Package",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/OracleProvenance"
+    },
+    "schema_id": {
+      "const": "desalter.oracle/column-case@1",
+      "default": "desalter.oracle/column-case@1",
+      "title": "Schema Id",
+      "type": "string"
+    },
+    "tolerances": {
+      "$ref": "#/$defs/OracleTolerances"
+    }
+  },
+  "required": [
+    "case_id",
+    "provenance",
+    "property_package",
+    "feed",
+    "column",
+    "expected"
+  ],
+  "title": "OracleColumnCase",
+  "type": "object"
+}
