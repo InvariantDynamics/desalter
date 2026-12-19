@@ -136,6 +136,7 @@ make validate
 | Petrochemicals | Steam cracker, aromatics complex, PE/PP polymerization |
 | Infrastructure | Flow splitters, hydrogen distribution, fuel-gas header, PID loops, valve actuators |
 | Rotating equipment demo | Explicit P-101 duty/P-102 standby pump train with degradation and governed transfer |
+| Assay-resolution CDU | `AssayCDU`: pseudo-component feeds, smooth TBP cut drawing, equilibrium flash state |
 
 The models use explicit-Euler, lumped first-order dynamics with steady-state
 yield maps. Recycles use a one-step lag. They are intentionally lightweight and

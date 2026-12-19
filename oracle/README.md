@@ -36,5 +36,8 @@ FAIL  lpg (sharp cut at the slate boundary), diesel, and the lvgo/hvgo split
       (fixed 55/40/5 vacuum smear)
 ```
 
-Closing those failures is the RigorousCDU work: equilibrium flash at the
-furnace outlet plus erf-overlap cut drawing, validated against this fixture.
+`AssayCDU` (`desalter/units/assay_cdu.py`) closes the cut-drawing gap: it
+consumes the fixture feed at pseudo-component resolution and passes every
+product flow and TBP50 exactly. Its equilibrium flashes report the furnace
+vapor fraction and VDU recovery as state; routing those into product flows
+is v2, gated on a recorded DWSIM rigorous-column run.

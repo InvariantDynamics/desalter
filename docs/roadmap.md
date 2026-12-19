@@ -102,8 +102,11 @@ operations and evidence layers, rather than reimplementing one.
 - [x] Unit-level energy accounting: implied furnace/cooler duties per unit,
   exact closure identity with explicit stream-lag and mixing-defect terms,
   0.1% closure gate on the settled reference config.
-- [ ] Rigorous CDU/VDU (MESH or NeqSim column), validated against DWSIM as an
-  out-of-process oracle.
+- [~] Rigorous CDU/VDU: `AssayCDU` delivered — assay-resolution erf cut
+  drawing (passes the oracle fixture exactly), equilibrium flash state
+  (furnace vapor fraction, VDU recovery), oracle harness in CI. Remaining:
+  equilibrium-routed VDU product flows (v2, gated on a recorded DWSIM
+  rigorous-column run) and a MESH/inside-out column solver.
 - [ ] Implicit/adaptive solver and Wegstein recycle convergence.
 
 Gates: ideal and NeqSim flash agree on golden cases within stated bands; mass

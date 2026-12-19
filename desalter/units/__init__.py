@@ -1,5 +1,6 @@
 """Unit registry: config `type` string (case-insensitive) -> UnitBase subclass."""
 from .aromatics import AromaticsComplex
+from .assay_cdu import AssayCDU
 from .cdu import CrudeUnit
 from .coker import DelayedCoker
 from .fcc import FluidCatCracker
@@ -15,6 +16,8 @@ from .sulfur import SulfurUnit
 UNIT_TYPES = {
     "cdu": CrudeUnit,
     "crudeunit": CrudeUnit,
+    "assaycdu": AssayCDU,
+    "assay_cdu": AssayCDU,
     "fcc": FluidCatCracker,
     "fluidcatcracker": FluidCatCracker,
     "hydrocracker": Hydrocracker,
