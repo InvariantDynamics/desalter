@@ -44,7 +44,9 @@ class OracleReport:
 
 
 def compare(case: CduOracleCase, actual: dict[str, ProductResult],
-            actual_duty_kW: float | None = None) -> OracleReport:
+            actual_duty_kW: float | None = None,
+            actual_flash_vf: float | None = None,
+            actual_vdu_vf: float | None = None) -> OracleReport:
     """Compare actual per-product results against the fixture's expectations."""
     deviations: list[Deviation] = []
     tol = case.tolerances
@@ -67,6 +69,14 @@ def compare(case: CduOracleCase, actual: dict[str, ProductResult],
         rel = abs(actual_duty_kW - expected) / max(abs(expected), 1e-9)
         deviations.append(Deviation("cdu", "furnace_duty_kW", expected,
                                     actual_duty_kW, rel, rel <= tol.duty_rel))
+    for field, expected, actual in (
+        ("flash_vapor_fraction", case.expected.flash_vapor_fraction, actual_flash_vf),
+        ("vdu_vapor_fraction", case.expected.vdu_vapor_fraction, actual_vdu_vf),
+    ):
+        if expected is not None and actual is not None:
+            err = abs(actual - expected)
+            deviations.append(Deviation("cdu", field, expected, actual, err,
+                                        err <= tol.vapor_fraction_abs))
 
     flow_errs = [d.error for d in deviations
                  if d.field == "flow_kg_s" and d.error != float("inf")]

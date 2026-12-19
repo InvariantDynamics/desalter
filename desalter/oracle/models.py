@@ -78,6 +78,8 @@ class OracleExpected(BaseModel):
 
     products: dict[str, OracleProduct]
     furnace_duty_kW: float | None = None
+    flash_vapor_fraction: float | None = Field(default=None, ge=0.0, le=1.0)
+    vdu_vapor_fraction: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
 class OracleTolerances(BaseModel):
@@ -86,6 +88,7 @@ class OracleTolerances(BaseModel):
     flow_rel: float = Field(default=0.05, gt=0.0, le=1.0)
     tbp50_K: float = Field(default=15.0, gt=0.0)
     duty_rel: float = Field(default=0.10, gt=0.0, le=1.0)
+    vapor_fraction_abs: float = Field(default=0.05, gt=0.0, le=1.0)
 
 
 class OracleProvenance(BaseModel):

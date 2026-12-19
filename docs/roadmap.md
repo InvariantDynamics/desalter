@@ -103,10 +103,11 @@ operations and evidence layers, rather than reimplementing one.
   exact closure identity with explicit stream-lag and mixing-defect terms,
   0.1% closure gate on the settled reference config.
 - [~] Rigorous CDU/VDU: `AssayCDU` delivered — assay-resolution erf cut
-  drawing (passes the oracle fixture exactly), equilibrium flash state
-  (furnace vapor fraction, VDU recovery), oracle harness in CI. Remaining:
-  equilibrium-routed VDU product flows (v2, gated on a recorded DWSIM
-  rigorous-column run) and a MESH/inside-out column solver.
+  drawing (passes both oracle fixtures exactly), equilibrium flash state,
+  opt-in equilibrium VDU routing, oracle harness in CI, and a recorded
+  DWSIM 11 fixture (duty + flash fractions) regenerated via pythonnet.
+  Remaining: latent-heat duty basis, characterization alignment, and a
+  recorded rigorous-column fixture with side draws.
 - [x] Solver upgrade: opt-in instant propagation (zero stream lag) and
   Wegstein recycle convergence with snapshot/restore around iterations;
   default lagged path unchanged and byte-identical.
