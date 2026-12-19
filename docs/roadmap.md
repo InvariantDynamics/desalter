@@ -116,6 +116,9 @@ operations and evidence layers, rather than reimplementing one.
   surrogate with two side draws, product ordering, and duties. Assay
   pseudo-component columns still fail to converge in the open DWSIM build
   and are documented as the remaining gap.
+- [x] Inside-Out solver, step 1: column contracts (`ColumnSpec`,
+  `ColumnResult`, `ColumnSolver`, `SideDrawSpec`) and the Thomas tridiagonal
+  kernel with singular-pivot detection.
 - [x] Solver upgrade: opt-in instant propagation (zero stream lag) and
   Wegstein recycle convergence with snapshot/restore around iterations;
   default lagged path unchanged and byte-identical.
