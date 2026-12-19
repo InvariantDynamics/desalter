@@ -8,9 +8,13 @@ Shortcut CDU formula — and the feed is flashed at the furnace outlet to give
 a physical vapor fraction and the vacuum-section recovery readout.
 
 v1 product flows come from the cut windows (validated against the oracle
-fixture); the equilibrium flashes report state (furnace vapor fraction, VDU
-recovery) and become product-flow inputs in v2, once the recorded DWSIM
-rigorous-column fixture exists to validate that change against.
+fixture). With ``params.vdu_mode = "equilibrium"``, the atmospheric-residue
+windows (LVGO/HVGO/resid) are instead routed by a NeqSim/ideal flash of the
+>650 K material at vacuum conditions: what actually vaporizes at
+``(T_vac, P_vac)`` reports as LVGO/HVGO (split at the 720 K window), the rest
+as vacuum resid. Equilibrium routing is opt-in and non-default because the
+current fixture is a cut-window formula; it gets a validation target when the
+recorded DWSIM column run lands.
 
 Provider selection is explicit: ``params.provider`` = "ideal" (default,
 pure Python) or "neqsim". Flashes are cached by (T, P, composition); the
@@ -58,6 +62,11 @@ class AssayCDU(UnitBase):
         if len(self.cut_points) != len(self.products) - 1:
             raise ValueError("cut_points_K must have one fewer entries than products")
         self.sigma = float(self.params.get("cut_overlap_sigma_K", 10.0))
+        self.vdu_mode = str(self.params.get("vdu_mode", "windows"))
+        if self.vdu_mode not in ("windows", "equilibrium"):
+            raise ValueError(f"unknown vdu_mode {self.vdu_mode!r}")
+        self._vdu_products = tuple(self.params.get("vdu_products", ("lvgo", "hvgo", "resid")))
+        self._last_vdu_recovery = 0.0
         self._provider_name = str(self.params.get("provider", "ideal"))
         self._provider = None
         self._flash_cache: dict = {}
@@ -85,6 +94,67 @@ class AssayCDU(UnitBase):
                 self._flash_cache.clear()
             self._flash_cache[key] = hit
         return hit
+
+    def _route_vdu_equilibrium(self, feed: Stream, flows: dict, tbp_mass: dict,
+                               comp_acc: dict) -> None:
+        """Redistribute the heavy windows by a vacuum-conditions flash.
+
+        The ``vdu_products`` windows (default lvgo/hvgo/resid) are combined
+        into the VDU feed and flashed at ``(T_vac, P_vac)``. Vapor reports to
+        the lighter heavy products by their cut windows; liquid reports to the
+        last one (vacuum resid). Mass is conserved by construction of the
+        provider's phase split.
+        """
+        heavy = [p for p in self.products if p in self._vdu_products]
+        self._last_vdu_recovery = 0.0
+        if len(heavy) < 2:
+            return
+        mass = sum(flows[p] for p in heavy)
+        if mass <= 0.0:
+            return
+        comp: dict[str, float] = {}
+        for p in heavy:
+            for c, m in comp_acc[p].items():
+                comp[c] = comp.get(c, 0.0) + m
+        vdu_feed = Stream(flow=mass, T=self.T_vac, P=self.P_vac,
+                          comp={c: m / mass for c, m in comp.items()})
+        ph = self._flash(vdu_feed, self.T_vac, self.P_vac)
+        self._last_vdu_recovery = ph.vapor_fraction
+
+        for p in heavy:
+            flows[p] = 0.0
+            tbp_mass[p] = 0.0
+            comp_acc[p] = {}
+        vapor_products = set(heavy[:-1])
+        resid_product = heavy[-1]
+
+        if ph.vapor.flow > 0.0:
+            vapor_idx = [k for k, p in enumerate(self.products) if p in vapor_products]
+            for component, w in ph.vapor.comp.items():
+                weights = erf_cut_weights(_component_tb(component),
+                                          list(self.cut_points), self.sigma)
+                # Vaporized material reports to the VGO products (wash-section
+                # behavior): renormalize the window weights over them so
+                # equilibrium recovery is mass-conserving.
+                total = sum(weights[k] for k in vapor_idx)
+                if total <= 0.0:
+                    weights = [0.0] * len(self.products)
+                    weights[vapor_idx[-1]] = 1.0
+                    total = 1.0
+                for k in vapor_idx:
+                    m = ph.vapor.flow * w * weights[k] / total
+                    if m <= 0.0:
+                        continue
+                    flows[self.products[k]] += m
+                    tbp_mass[self.products[k]] += m * _component_tb(component)
+                    comp_acc[self.products[k]][component] = \
+                        comp_acc[self.products[k]].get(component, 0.0) + m
+        if ph.liquid.flow > 0.0:
+            for component, w in ph.liquid.comp.items():
+                m = ph.liquid.flow * w
+                flows[resid_product] += m
+                tbp_mass[resid_product] += m * _component_tb(component)
+                comp_acc[resid_product][component] = comp_acc[resid_product].get(component, 0.0) + m
 
     def step(self, dt: float, t: float) -> None:
         feed = self.feed()
@@ -116,16 +186,20 @@ class AssayCDU(UnitBase):
                 tbp_mass[product] += mass * _component_tb(component)
                 comp_acc[product][component] = comp_acc[product].get(component, 0.0) + mass
 
-        # VDU recovery readout: equilibrium flash of the resid window at vacuum
-        # conditions. v1 reports the recovery; product routing is unchanged.
-        resid_comp = comp_acc.get(self.products[-1], {})
-        resid_flow = flows[self.products[-1]]
-        if resid_flow > 0.0 and resid_comp:
-            resid_stream = Stream(flow=resid_flow, T=self.T_vac, P=self.P_vac,
-                                  comp={c: m / resid_flow for c, m in resid_comp.items()})
-            self.vdu_recovery = self._flash(resid_stream, self.T_vac, self.P_vac).vapor_fraction
+        if self.vdu_mode == "equilibrium":
+            self._route_vdu_equilibrium(feed, flows, tbp_mass, comp_acc)
+            self.vdu_recovery = self._last_vdu_recovery
         else:
-            self.vdu_recovery = 0.0
+            # VDU recovery readout: equilibrium flash of the resid window at
+            # vacuum conditions. In windows mode it reports state only.
+            resid_flow = flows[self.products[-1]]
+            resid_comp = comp_acc[self.products[-1]]
+            if resid_flow > 0.0 and resid_comp:
+                resid_stream = Stream(flow=resid_flow, T=self.T_vac, P=self.P_vac,
+                                      comp={c: m / resid_flow for c, m in resid_comp.items()})
+                self.vdu_recovery = self._flash(resid_stream, self.T_vac, self.P_vac).vapor_fraction
+            else:
+                self.vdu_recovery = 0.0
 
         for product in self.products:
             flow = flows[product]
