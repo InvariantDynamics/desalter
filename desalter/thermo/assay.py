@@ -170,7 +170,20 @@ class AssaySplit:
 
     def stream(self, flow: float, T: float = 298.15, P: float = 101.325) -> Stream:
         """Build a simulator stream from the characterized composition."""
-        return Stream(flow=flow, T=T, P=P, comp=dict(self.composition))
+        return Stream(flow=flow, T=T, P=P, comp=dict(self.composition),
+                      contaminants=self.contaminant_flows(flow))
+
+    def contaminant_flows(self, flow: float) -> dict[str, float]:
+        """Total contaminant mass flows (kg/s) for a feed of ``flow`` kg/s.
+
+        Sulfur is tracked as total S, which overlaps with any H2S sulfur also
+        present in the hydrocarbon composition; that overlap is a documented
+        screening simplification until units partition contaminants per cut.
+        """
+        flows: dict[str, float] = {}
+        if self.sulfur_wt_pct > 0.0:
+            flows["S"] = flow * self.sulfur_wt_pct / 100.0
+        return flows
 
 
 def default_cut_points(slate: Sequence[str] = CRUDE_SLATE) -> tuple[float, ...]:

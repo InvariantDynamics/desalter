@@ -109,9 +109,11 @@ runs them in a Java 17 job.
 - No liquid activity model, Poynting correction, or critical behavior in the
   ideal provider (NeqSim supplies EOS behavior when the extra is installed).
 - No enthalpy or energy balance; the providers return density but not H.
-- No pseudo-component property generation beyond the fixed slate.
-- No contaminant partitioning beyond total H2S and sulfur metadata.
+- Contaminants are absolute stream flows (kg/s) derived from the assay at the
+  feed boundary; units do not yet partition them per cut. Total sulfur
+  overlaps with H2S sulfur in the composition by design (screening
+  simplification).
 
-The next step is assay-driven pseudo-component generation and an energy
-balance, so the rigorous provider can drive a real CDU column. DWSIM remains
-the out-of-process validation oracle.
+The next step is provider enthalpy and an energy balance, so the rigorous
+provider can drive a real CDU column. DWSIM remains the out-of-process
+validation oracle.

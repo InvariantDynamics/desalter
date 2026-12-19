@@ -92,7 +92,9 @@ operations and evidence layers, rather than reimplementing one.
 - [x] Assay-driven pseudo-component generation (N equal-mass cuts, constant
   Watson K gravity, Riazi-Daubert MW) with a name-keyed property registry for
   the rigorous path.
-- [ ] Contaminant vector (S, N, metals, CCR, asphaltenes, TAN) on streams.
+- [x] Contaminant vector (absolute kg/s per contaminant, additive on mixing)
+  on `Stream`; assay feeds derive total sulfur. Per-cut unit partitioning
+  arrives with the rigorous CDU.
 - [ ] Enthalpy and energy balance; furnace and exchanger duties.
 - [ ] Rigorous CDU/VDU (MESH or NeqSim column), validated against DWSIM as an
   out-of-process oracle.
