@@ -1,32 +1,42 @@
 name: oracle-regen
 
-# Experimental: regenerates the CDU oracle fixture with a recorded DWSIM run.
-# Manual dispatch only; the generated fixture is uploaded as an artifact and
-# promoted into oracle/fixtures/ by a reviewed PR, never pushed directly.
+# Regenerates the DWSIM-recorded CDU oracle fixture. Manual dispatch only;
+# the generated fixture is uploaded as an artifact and promoted into
+# oracle/fixtures/ by a reviewed PR, never pushed directly.
 
 on:
   workflow_dispatch:
 
 jobs:
-  dwsim-smoke:
+  dwsim11:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install .NET 8
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install .NET 9
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
-      - name: Download and extract DWSIM
+          dotnet-version: "9.0.x"
+      - name: Download and extract DWSIM 11
         run: |
-          curl -sL -o /tmp/dwsim.deb \
-            https://github.com/DanWBR/dwsim/releases/download/v9.0.5/dwsim_9.0.5-amd64.deb
-          mkdir -p /tmp/dwsim && cd /tmp/dwsim
-          ar x /tmp/dwsim.deb
-          tar xf data.tar.*
-          find /tmp/dwsim -name "DWSIM.Automation.dll" | head -1
-      - name: Build and run the oracle case
-        run: oracle/dwsim/regenerate.sh
+          curl -sL -o /tmp/dwsim11.tar.gz \
+            https://github.com/DanWBR/dwsim11/releases/download/v11.0.1/dwsim-11.0.1-linux-x64.tar.gz
+          mkdir -p /tmp/dwsim11 && tar xzf /tmp/dwsim11.tar.gz -C /tmp/dwsim11
+          find /tmp/dwsim11 -name "DWSIM.Automation.FluentAPI.dll" | head -1
+      - name: Run the oracle case
+        env:
+          DWSIM_BIN: /tmp/dwsim11
+          PYTHONNET_RUNTIME: coreclr
+          DOTNET_ROLL_FORWARD: LatestMajor
+        run: |
+          uv sync --extra dev --extra dwsim
+          uv run python oracle/dwsim/regenerate.py
       - uses: actions/upload-artifact@v4
         with:
           name: dwsim-oracle-output
-          path: oracle/dwsim/out/
+          path: |
+            oracle/dwsim/out/
+            oracle/fixtures/cdu_basecase_dwsim11.json

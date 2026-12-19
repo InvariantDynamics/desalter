@@ -49,6 +49,20 @@
     "OracleExpected": {
       "additionalProperties": false,
       "properties": {
+        "flash_vapor_fraction": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flash Vapor Fraction"
+        },
         "furnace_duty_kW": {
           "anyOf": [
             {
@@ -67,6 +81,20 @@
           },
           "title": "Products",
           "type": "object"
+        },
+        "vdu_vapor_fraction": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vdu Vapor Fraction"
         }
       },
       "required": [
@@ -235,6 +263,13 @@
           "default": 15.0,
           "exclusiveMinimum": 0.0,
           "title": "Tbp50 K",
+          "type": "number"
+        },
+        "vapor_fraction_abs": {
+          "default": 0.05,
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Vapor Fraction Abs",
           "type": "number"
         }
       },

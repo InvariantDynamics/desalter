@@ -23,6 +23,9 @@ nats = ["nats-py>=2.10,<3"]
 neqsim = [
     "neqsim>=3.32.0",
 ]
+dwsim = [
+    "pythonnet>=3.2.1",
+]
 
 [project.scripts]
 desalter = "desalter.cli:main"

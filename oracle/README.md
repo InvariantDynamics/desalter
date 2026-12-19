@@ -18,12 +18,18 @@ expected values with the fixture's own tolerances.
 
 ## Regenerating with DWSIM
 
-The `oracle-regen` GitHub workflow (manual dispatch, experimental) installs
-DWSIM 9.0.5 and Mono on a Linux runner and executes `oracle/dwsim/`. The v1
-script proves headless DWSIM operation with a heater + flash drum on database
-compounds; assay-grade pseudo-compound feeds are the next iteration. Output
-lands in a workflow artifact and is promoted into `fixtures/` by a reviewed
-PR — never pushed directly.
+The `oracle-regen` GitHub workflow (manual dispatch) runs DWSIM 11.0.1 on a
+Linux runner via pythonnet (`oracle/dwsim/regenerate.py`): our 30-cut
+pseudo-component set is registered through `WithPseudoComponent` (DWSIM
+computes criticals via Riazi-Daubert/Lee-Kesler), then a furnace heater +
+flash vessel and a vacuum heater + vessel are solved. The recorded run
+(`oracle/dwsim/out/dwsim11_cdu.json`) is post-processed into
+`oracle/fixtures/cdu_basecase_dwsim11.json` (`interim: false`). Both promote
+into the repo by reviewed PR.
+
+Recorded values (reference mid crude, 100 kg/s): furnace duty 92.9 MW,
+atmospheric flash 70.8% vapor at 643 K/180 kPa, VDU recovery 38.4% of
+atmospheric resid at 670 K/12 kPa.
 
 ## Current baseline
 
@@ -38,6 +44,11 @@ FAIL  lpg (sharp cut at the slate boundary), diesel, and the lvgo/hvgo split
 
 `AssayCDU` (`desalter/units/assay_cdu.py`) closes the cut-drawing gap: it
 consumes the fixture feed at pseudo-component resolution and passes every
-product flow and TBP50 exactly. Its equilibrium flashes report the furnace
-vapor fraction and VDU recovery as state; routing those into product flows
-is v2, gated on a recorded DWSIM rigorous-column run.
+product flow and TBP50 exactly on both fixtures.
+
+Against the recorded DWSIM fixture, the honest gaps are the duty and the
+flash fractions: the implied-duty basis excludes latent heat (−35%), the
+ideal provider over-flashes (0.90 vs 0.71 recorded) and over-recovers at
+vacuum (0.79 vs 0.38); the SRK provider narrows the duty gap (−12%) and
+moves the flash fractions closer. Closing those is the duty-basis and
+characterization work on the Phase 2C roadmap.
