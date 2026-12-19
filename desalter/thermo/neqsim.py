@@ -18,7 +18,9 @@ from __future__ import annotations
 
 from ..core.components import COMPONENTS
 from ..core.stream import Stream
+from .assay import generate_pseudo_components
 from .provider import PhaseState, ThermoProperties
+from .registry import lookup_pseudo_component, register_pseudo_components
 
 # Representative specific gravities for TBP-fraction characterization. These
 # are screening values; a real assay characterization (Riazi-Daubert from Tb
@@ -77,8 +79,11 @@ class NeqSimThermo:
             mw = _mw(component)
             moles = mass_frac / mw  # proportional to real moles
             real = _REAL_COMPONENTS.get(component)
+            pc = lookup_pseudo_component(component)
             if real is not None:
                 fluid.addComponent(real, moles)
+            elif pc is not None:
+                fluid.addTBPfraction(component, moles, pc.mw / 1000.0, pc.sg)
             else:
                 fluid.addTBPfraction(component, moles, mw / 1000.0,
                                      PSEUDO_COMPONENT_SG.get(component, _DEFAULT_SG))
@@ -152,6 +157,21 @@ class NeqSimThermo:
             density=float(fluid.getDensity("kg/m3")),
         )
 
+    def fluid_from_assay(self, assay, T: float, P: float, n_cuts: int = 30):
+        """Build a NeqSim fluid from an assay's generated pseudo-components.
+
+        Registers the cuts so later ``Stream``-based flashes resolve their
+        properties, and returns the unflashed fluid (T in K, P in kPa).
+        """
+        pcs = generate_pseudo_components(assay, n_cuts)
+        register_pseudo_components(pcs)
+        fluid = self._j.thermo.system.SystemSrkEos(T, max(P, 1e-6) / 100.0)
+        for pc in pcs:
+            fluid.addTBPfraction(pc.name, pc.mass_fraction / pc.mw,
+                                 pc.mw / 1000.0, pc.sg)
+        fluid.setMixingRule("classic")
+        return fluid
+
     def k_values(self, stream: Stream) -> dict[str, float]:
         """Equilibrium ratios from the flashed fluid, keyed by slate name."""
         fluid, names = self._flashed(stream)
@@ -161,6 +181,9 @@ class NeqSimThermo:
 
 
 def _mw(component: str) -> float:
+    pc = lookup_pseudo_component(component)
+    if pc is not None:
+        return pc.mw
     return COMPONENTS.get(component, {}).get("mw", _DEFAULT_MW)
 
 

@@ -54,6 +54,59 @@ def mean_molecular_weight(tb_k: float, sg: float) -> float:
             * tb_k ** 1.26007 * sg ** 4.98308)
 
 
+def watson_k(tb_k: float, sg: float) -> float:
+    """UOP/Watson characterization factor: ``K = (1.8 * Tb_K)^(1/3) / SG``."""
+    if tb_k <= 0.0 or sg <= 0.0:
+        raise ValueError("boiling point and specific gravity must be positive")
+    return (1.8 * tb_k) ** (1.0 / 3.0) / sg
+
+
+def specific_gravity_from_watson_k(tb_k: float, k: float) -> float:
+    """Specific gravity of a cut at ``tb_k`` under a constant Watson K."""
+    if tb_k <= 0.0 or k <= 0.0:
+        raise ValueError("boiling point and Watson K must be positive")
+    return (1.8 * tb_k) ** (1.0 / 3.0) / k
+
+
+@dataclass(frozen=True)
+class PseudoComponent:
+    """One characterized cut of a crude assay.
+
+    ``name`` is deterministic from the boiling point (``PC_480K``); the
+    property registry (``desalter.thermo.registry``) resolves the rest.
+    """
+
+    name: str
+    tb_k: float
+    sg: float
+    mw: float
+    mass_fraction: float
+
+
+def generate_pseudo_components(assay: CrudeAssay,
+                               n_cuts: int = 30) -> tuple[PseudoComponent, ...]:
+    """Equal-mass characterization cuts with constant Watson K gravity.
+
+    The bulk Watson K is anchored at the assay's 50 % boiling point and bulk
+    specific gravity, so the cut at T50 reproduces the reported gravity
+    exactly. Each cut's gravity follows ``SG_i = (1.8 Tb_i)^(1/3) / K`` and its
+    molecular weight comes from Riazi-Daubert. This is the standard screening
+    assumption when an assay reports bulk gravity without a per-cut gravity
+    curve; a per-cut gravity profile replaces it later.
+    """
+    if not 2 <= n_cuts <= 200:
+        raise ValueError("n_cuts must be from 2 to 200")
+    k = watson_k(assay.temperature_at(50.0), assay.specific_gravity)
+    pcs: list[PseudoComponent] = []
+    for i in range(n_cuts):
+        tb = assay.temperature_at((i + 0.5) * 100.0 / n_cuts)
+        sg = specific_gravity_from_watson_k(tb, k)
+        pcs.append(PseudoComponent(name=f"PC_{tb:.0f}K", tb_k=tb, sg=sg,
+                                   mw=mean_molecular_weight(tb, sg),
+                                   mass_fraction=1.0 / n_cuts))
+    return tuple(pcs)
+
+
 class DistillationPoint(BaseModel):
     """One point on a cumulative TBP curve."""
 
