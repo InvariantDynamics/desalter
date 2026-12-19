@@ -126,3 +126,28 @@ CDU/VDU column unit       -> RigorousCDU consuming the solver
 
 It does not close characterization alignment (the ideal-vs-PR flash
 fraction gap); that stays a separate item.
+
+## Decision record: the water/ethanol gap
+
+Measured on 2026-12-19: NeqSim's NRTL and DWSIM's NRTL disagree at the same
+compositions by +1.65 K (x_ethanol 0.8076) and +4.68 K (x_ethanol 0.3975)
+bubble temperature. Near the azeotrope the relative volatility is close to
+one, so that model difference, not the outer-loop iteration, dominates the
+column solution: our solver converges to a different model's answer.
+
+Consequence: theta-linearization and azeotrope-aware initialization were
+deferred. They improve convergence of our own solver but cannot reproduce
+DWSIM's duties while the activity models differ.
+
+Next slice, in order:
+
+1. Obtain DWSIM's NRTL binary parameters. They are compiled into DWSIM's
+   database assemblies (the install's data/ directory only has UNIFAC and
+   reaction data). Two viable routes:
+   - read the parameter source from the DWSIM GitHub repository, or
+   - sample DWSIM's activity coefficients through its NRTL flash at several
+     compositions and regress A12, A21, alpha (inverse fit).
+2. Add a pure-Python NRTL activity model with that parameter set to the ideal
+   provider, and validate gamma against NeqSim/DWSIM at several compositions.
+3. Re-run the 20-stage case; only then add theta-linearized outer updates and
+   azeotrope-aware initialization.
