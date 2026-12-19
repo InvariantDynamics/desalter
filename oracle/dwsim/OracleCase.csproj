@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The DWSIM 9.0.5 assemblies are .NET 6+ (not Mono). DWSIM_LIB points at the
+    extracted install (the directory containing DWSIM.Automation.dll).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>OracleCase</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="OracleCase.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="DWSIM.Automation">
+      <HintPath>$(DWSIM_LIB)/DWSIM.Automation.dll</HintPath>
+    </Reference>
+    <Reference Include="DWSIM.Interfaces">
+      <HintPath>$(DWSIM_LIB)/DWSIM.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="DWSIM.Thermodynamics">
+      <HintPath>$(DWSIM_LIB)/DWSIM.Thermodynamics.dll</HintPath>
+    </Reference>
+    <Reference Include="DWSIM.UnitOperations">
+      <HintPath>$(DWSIM_LIB)/DWSIM.UnitOperations.dll</HintPath>
+    </Reference>
+    <Reference Include="CapeOpen">
+      <HintPath>$(DWSIM_LIB)/CapeOpen.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
