@@ -233,6 +233,10 @@ class Simulation:
         return order
 
     # ------------------------------------------------------------------ hooks
+    def feed_multiplier(self, unit: Any) -> float:
+        """Public accessor for the feed-side flow multiplier rule."""
+        return self._feed_multiplier(unit)
+
     @staticmethod
     def _feed_multiplier(unit: Any) -> float:
         """Feed-side multiplier from the unit's feed valve and active

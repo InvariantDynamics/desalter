@@ -10,6 +10,8 @@ from .assay import (CRUDE_SLATE, H2S_COMPONENT, AssaySplit, CrudeAssay,
                     default_cut_points, generate_pseudo_components,
                     mean_molecular_weight, specific_gravity,
                     specific_gravity_from_watson_k, watson_k)
+from .energy import (FlowsheetEnergy, UnitEnergy, enthalpy_flow,
+                     flowsheet_energy, unit_energy)
 from .ideal import IdealThermo
 from .neqsim import NeqSimThermo
 from .provider import PhaseState, ThermoProperties, ThermoProvider
@@ -22,21 +24,26 @@ __all__ = [
     "AssaySplit",
     "CrudeAssay",
     "DistillationPoint",
+    "FlowsheetEnergy",
     "IdealThermo",
     "NeqSimThermo",
     "PhaseState",
     "PseudoComponent",
     "ThermoProperties",
     "ThermoProvider",
+    "UnitEnergy",
     "api_from_specific_gravity",
     "characterize",
     "clear_registry",
     "default_cut_points",
+    "enthalpy_flow",
+    "flowsheet_energy",
     "generate_pseudo_components",
     "lookup_pseudo_component",
     "mean_molecular_weight",
     "register_pseudo_components",
     "specific_gravity",
     "specific_gravity_from_watson_k",
+    "unit_energy",
     "watson_k",
 ]
