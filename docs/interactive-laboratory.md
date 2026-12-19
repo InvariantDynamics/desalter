@@ -15,6 +15,13 @@ Open http://127.0.0.1:8766/. The session starts paused. Run/Pause, single-step,
 actuator values, return to automatic control, scenario severity, bounded event
 history and scan export are implemented against the existing Python models.
 
+The Cut Sheet view at http://127.0.0.1:8766/sheet is an editorial reading of the
+same scan data: a live despatch headline, one lead figure with its sparkline,
+a banded process envelope, per-unit meter readings, a response trend, standing
+orders for disturbances, and the command journal. Both pages share the same
+loopback API and per-session command token; the Cut Sheet adds no new control
+surface.
+
 The default configuration creates 64 independent replicas of the existing
 14-unit refinery, for 896 unit instances, 4,800 unique measured/control tags,
 and 1,152 writable simulated actuator values. These replicas provide scale;

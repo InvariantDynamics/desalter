@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desalter · The Cut Sheet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f3e9'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%231d2a30'%3ED%3C/text%3E%3Ccircle cx='26' cy='8' r='3' fill='%23a6432a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f7f3e9;
+    --paper-deep: #f0ebdd;
+    --ink: #1d2a30;
+    --ink-soft: #565a51;
+    --hair: #cfc8b7;
+    --rust: #a6432a;
+    --moss: #3f6b52;
+    --amber: #8f6418;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Helvetica Neue", "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background-image: radial-gradient(rgba(29, 42, 48, .05) .5px, transparent .5px);
+    background-size: 3px 3px;
+    font: 14px/1.5 var(--sans);
+  }
+  .sheet { max-width: 1180px; margin: 0 auto; padding: 22px 26px 34px; }
+  button, input, select { font: inherit; color: inherit; }
+  button {
+    background: none; border: 1px solid var(--hair); padding: 5px 11px;
+    cursor: pointer; letter-spacing: .04em;
+  }
+  button:hover { border-color: var(--ink); }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 2px solid var(--rust); outline-offset: 2px;
+  }
+  .primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .primary:hover { background: var(--rust); border-color: var(--rust); }
+  select, input[type="number"], input[type="search"] {
+    background: transparent; border: 1px solid var(--hair); padding: 5px 8px;
+  }
+  .label {
+    font: 600 .58rem var(--sans); letter-spacing: .24em; text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* ---------------- masthead ---------------- */
+  .mast-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .wordmark {
+    font-family: var(--serif); font-variant: small-caps; letter-spacing: .4em;
+    font-size: 1.42rem; font-weight: 600;
+  }
+  .wordmark .dot { color: var(--rust); }
+  .edition { font: .6rem var(--mono); letter-spacing: .18em; color: var(--ink-soft); text-align: right; }
+  .mast-rule { border: 0; border-top: 3px double var(--ink); margin: 8px 0 0; }
+  .mast-sub {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+    padding: 5px 0 6px; border-bottom: 1px solid var(--hair); flex-wrap: wrap;
+  }
+  .mast-sub .name { font-family: var(--serif); font-style: italic; font-size: .92rem; color: var(--ink-soft); }
+  .mast-sub .live { font: .58rem var(--mono); letter-spacing: .14em; color: var(--ink-soft); display: flex; gap: 14px; flex-wrap: wrap; }
+  .mast-sub .live b { color: var(--ink); font-weight: 500; }
+  .dot-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rust); margin-right: 6px; vertical-align: 1px; }
+  .dot-live.ok { background: var(--moss); }
+
+  .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; flex-wrap: wrap; }
+  .controls .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .controls .group .label { margin-right: 2px; }
+
+  /* ---------------- lead ---------------- */
+  .lead { display: grid; grid-template-columns: 1.55fr 1fr; gap: 0; margin-top: 10px; }
+  .lead-main { padding: 6px 30px 14px 0; }
+  .kicker { font: 600 .58rem var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--rust); }
+  .headline {
+    font-family: var(--serif); font-weight: 500; letter-spacing: -.012em;
+    font-size: clamp(1.6rem, 3.1vw, 2.32rem); line-height: 1.14; margin: 10px 0 10px;
+  }
+  .deck { font-family: var(--serif); font-style: italic; font-size: .96rem; color: var(--ink-soft); margin: 0; }
+  .lead-note { margin-top: 16px; font: .6rem var(--mono); letter-spacing: .1em; color: var(--ink-soft); }
+  .lead-note b { color: var(--ink); font-weight: 500; }
+  .lead-side { border-left: 1px solid var(--hair); padding: 6px 0 14px 26px; display: flex; flex-direction: column; }
+  .number-label { font: 600 .58rem var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--rust); }
+  .number { font-family: var(--serif); font-size: clamp(2.6rem, 5.5vw, 3.9rem); line-height: 1; margin-top: 6px; font-variant-numeric: lining-nums tabular-nums; }
+  .number small { font-family: var(--sans); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); margin-left: 8px; }
+  .number-desc { font-family: var(--serif); font-style: italic; color: var(--ink-soft); margin: 2px 0 8px; }
+  .spark { width: 100%; height: 54px; display: block; }
+  .stats { display: flex; justify-content: space-between; font: .58rem var(--mono); letter-spacing: .08em; color: var(--ink-soft); border-top: 1px solid var(--hair); padding-top: 5px; margin-top: 6px; }
+  .stats b { color: var(--ink); font-weight: 500; }
+  .margin-list { margin-top: 16px; border-top: 1px solid var(--hair); }
+  .margin-list div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--hair); font-size: .72rem; }
+  .margin-list span:first-child { color: var(--ink-soft); letter-spacing: .04em; }
+  .margin-list b { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+
+  /* ---------------- main grid ---------------- */
+  .main { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0; margin-top: 18px; border-top: 1px solid var(--ink); padding-top: 14px; }
+  .col-left { padding-right: 30px; min-width: 0; }
+  .col-right { border-left: 1px solid var(--hair); padding-left: 26px; min-width: 0; }
+  .section { margin-bottom: 22px; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; margin-bottom: 8px; }
+  .section-head h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.06rem; letter-spacing: .01em; }
+  .section-head .meta { font: .56rem var(--mono); letter-spacing: .14em; color: var(--ink-soft); text-transform: uppercase; }
+  .figcap { font-family: var(--serif); font-style: italic; font-size: .74rem; color: var(--ink-soft); margin: 6px 0 0; }
+
+  /* figure */
+  .figure { width: 100%; height: auto; display: block; }
+  .figure .band { fill: none; stroke: var(--hair); stroke-width: .8; }
+  .figure .band-label { font: 600 6.8px var(--sans); letter-spacing: .22em; fill: var(--ink-soft); }
+  .figure .unit-box { fill: none; stroke: var(--ink); stroke-width: .8; }
+  .figure .unit-hit { cursor: pointer; }
+  .figure .unit-hit:hover .unit-box, .figure .unit-hit.selected .unit-box { stroke: var(--rust); }
+  .figure .unit-hit.selected .unit-box { stroke-width: 1.6; }
+  .figure .unit-name { font: 600 7.2px var(--sans); letter-spacing: .1em; fill: var(--ink); }
+  .figure .unit-val { font: 6.8px var(--mono); fill: var(--ink-soft); }
+  .figure .unit-hit.selected .unit-val { fill: var(--rust); }
+  .figure .arrow { stroke: var(--ink-soft); stroke-width: .9; fill: none; }
+  .figure .arrow-label { font: 6px var(--mono); letter-spacing: .12em; fill: var(--ink-soft); }
+  .figure .arrow-return { stroke: var(--ink-soft); stroke-width: .8; stroke-dasharray: 3 3; fill: none; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font: 600 .54rem var(--sans); letter-spacing: .18em;
+    text-transform: uppercase; color: var(--ink-soft); border-bottom: 1px solid var(--ink);
+    padding: 3px 8px 4px 0;
+  }
+  td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--hair); font-size: .7rem; }
+  td.tag { font-family: var(--mono); font-size: .64rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  td.unit-cell { color: var(--ink-soft); white-space: nowrap; }
+  td button { padding: 2px 7px; font-size: .6rem; }
+  tr.reading:hover td { background: rgba(166, 67, 42, .04); }
+  tr.reading { cursor: pointer; }
+  tr.reading.chosen td { background: rgba(166, 67, 42, .07); }
+  .table-note { font-family: var(--serif); font-style: italic; font-size: .72rem; color: var(--ink-soft); margin: 6px 0 0; }
+
+  /* trend */
+  .trend { width: 100%; height: auto; display: block; }
+  .trend .grid { stroke: var(--hair); stroke-width: .7; }
+  .trend .axis { font: 6.6px var(--mono); fill: var(--ink-soft); letter-spacing: .06em; }
+  .trend .line { stroke: var(--ink); stroke-width: 1.3; fill: none; }
+  .trend .area { fill: var(--ink); opacity: .045; }
+  .trend .now { fill: var(--rust); }
+  .trend .now-label { font: 600 7px var(--mono); fill: var(--rust); }
+  .empty { font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: .8rem; border: 1px dashed var(--hair); padding: 14px; text-align: center; }
+
+  /* standing orders */
+  .orders { display: grid; gap: 10px; }
+  .orders .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .orders select { width: 100%; }
+  .orders input[type="range"] { width: 100%; accent-color: var(--rust); }
+  .orders .hint { font-family: var(--serif); font-style: italic; font-size: .72rem; color: var(--ink-soft); margin: 0; }
+
+  /* dispatches */
+  .dispatches { max-height: 260px; overflow: auto; }
+  .dispatch { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--hair); font-size: .7rem; }
+  .dispatch time { font-family: var(--mono); font-size: .6rem; color: var(--rust); letter-spacing: .06em; }
+  .dispatch .kind { font: 600 .52rem var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+  .dispatch p { margin: 2px 0 0; }
+
+  /* footer */
+  .foot {
+    margin-top: 12px; border-top: 3px double var(--ink); padding-top: 7px;
+    display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    font: .56rem var(--mono); letter-spacing: .14em; color: var(--ink-soft); text-transform: uppercase;
+  }
+  .foot b { color: var(--ink); font-weight: 500; }
+
+  /* command dialog */
+  dialog { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 22px; max-width: 90vw; width: 420px; }
+  dialog::backdrop { background: rgba(29, 42, 48, .35); }
+  dialog h3 { font-family: var(--serif); font-weight: 500; margin: 0 0 2px; font-size: 1rem; overflow-wrap: anywhere; }
+  dialog .sub { font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: .8rem; margin: 0 0 12px; }
+  dialog input { width: 100%; margin: 6px 0 14px; }
+  dialog .actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  #error { background: var(--rust); color: var(--paper); padding: 8px 12px; margin: 8px 0; font: .68rem var(--mono); }
+
+  @media (max-width: 900px) {
+    .lead, .main { grid-template-columns: 1fr; }
+    .lead-main { padding-right: 0; }
+    .lead-side { border-left: 0; border-top: 1px solid var(--hair); padding: 14px 0 0; }
+    .col-left { padding-right: 0; }
+    .col-right { border-left: 0; border-top: 1px solid var(--ink); margin-top: 6px; padding: 14px 0 0; }
+    .sheet { padding: 14px 16px 26px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lead-main, .lead-side { animation: rise .5s ease both; }
+    .lead-side { animation-delay: .08s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div id="error" hidden role="alert"></div>
+
+  <header>
+    <div class="mast-top">
+      <div class="wordmark">Desalter<span class="dot">.</span></div>
+      <div class="edition" id="edition">THE CUT SHEET · SYNTHETIC EDITION</div>
+    </div>
+    <hr class="mast-rule">
+    <div class="mast-sub">
+      <span class="name">A broadsheet of the crude unit, set from observed instrument truth.</span>
+      <span class="live">
+        <span><span class="dot-live" id="liveDot"></span><span id="liveState">CONNECTING</span></span>
+        <span>SCAN <b id="scan">—</b></span>
+        <span id="simClock">—</span>
+        <span>TRAIN <b id="trainLabel">T001</b></span>
+      </span>
+    </div>
+    <div class="controls">
+      <div class="group">
+        <span class="label">Train</span>
+        <select id="train" aria-label="Refinery train"></select>
+        <span class="label">Speed</span>
+        <select id="speed" aria-label="Simulation speed">
+          <option value="1">1×</option><option value="10">10×</option>
+          <option value="30">30×</option><option value="60">60×</option>
+        </select>
+      </div>
+      <div class="group">
+        <button id="step">Step +1 s</button>
+        <button class="primary" id="run">Run simulation</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="lead" aria-label="Lead">
+    <div class="lead-main">
+      <div class="kicker">Crude unit · operations despatch</div>
+      <h1 class="headline" id="headline">Reading the instruments…</h1>
+      <p class="deck" id="deck"></p>
+      <div class="lead-note" id="leadNote"></div>
+    </div>
+    <div class="lead-side">
+      <div class="number-label">The number</div>
+      <div class="number" id="number">—<small id="numberUnit"></small></div>
+      <div class="number-desc" id="numberDesc">observed furnace temperature</div>
+      <svg class="spark" id="spark" viewBox="0 0 240 54" aria-hidden="true"></svg>
+      <div class="stats"><span>MIN <b id="sparkMin">—</b></span><span>NOW <b id="sparkNow">—</b></span><span>MAX <b id="sparkMax">—</b></span></div>
+      <div class="margin-list" id="marginalia"></div>
+    </div>
+  </section>
+
+  <div class="main">
+    <div class="col-left">
+      <section class="section" aria-label="Process envelope">
+        <div class="section-head"><h2>Figure 1 · Process envelope</h2><span class="meta">14 units · coupled streams</span></div>
+        <svg class="figure" id="figure" viewBox="0 0 880 320" role="img" aria-label="Refinery process envelope">
+          <defs>
+            <marker id="head" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#565a51"/></marker>
+          </defs>
+          <rect class="band" x="8" y="24" width="170" height="252"/>
+          <text class="band-label" x="20" y="40">SEPARATION</text>
+          <rect class="band" x="206" y="24" width="396" height="252"/>
+          <text class="band-label" x="218" y="40">CONVERSION &amp; TREATING</text>
+          <rect class="band" x="626" y="24" width="246" height="252"/>
+          <text class="band-label" x="638" y="40">PETROCHEMICALS</text>
+          <path class="arrow" d="M178,164 H206" marker-end="url(#head)"/>
+          <path class="arrow" d="M602,164 H626" marker-end="url(#head)"/>
+          <path class="arrow-return" d="M750,292 H300"/>
+          <text class="arrow-label" x="525" y="286" text-anchor="middle">HYDROGEN &amp; RECYCLE RETURN</text>
+          <text class="arrow-label" x="192" y="158" text-anchor="middle">CUTS</text>
+          <text class="arrow-label" x="614" y="158" text-anchor="middle">INTERMEDIATES</text>
+          <g id="figUnits"></g>
+        </svg>
+        <p class="figcap">Hairline boxes are simulation units; the rust stroke marks the unit in view. Values are the observed lead reading of each unit, never hidden simulator truth.</p>
+      </section>
+
+      <section class="section" aria-label="Meter readings">
+        <div class="section-head"><h2>Figure 2 · Meter readings</h2><span class="meta" id="tableMeta">—</span></div>
+        <table>
+          <thead><tr><th>Tag</th><th>Quantity</th><th style="text-align:right">Reading</th><th>Unit</th><th>Control</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="table-note">Noisy instrument readings from the observed truth path; select a row to set the trend. Controls affect this simulator only.</p>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="section" aria-label="Trend">
+        <div class="section-head"><h2>Figure 3 · Response</h2><span class="meta" id="trendLabel">CDU.FURNACE.T.01</span></div>
+        <svg class="trend" id="trend" viewBox="0 0 420 190" role="img" aria-label="Selected tag trend"></svg>
+      </section>
+
+      <section class="section" aria-label="Standing orders">
+        <div class="section-head"><h2>Standing orders</h2><span class="meta">All trains</span></div>
+        <div class="orders">
+          <select id="scenario" aria-label="Disturbance"></select>
+          <div class="row"><span class="label">Severity</span><output class="mono" id="severityOut">70%</output></div>
+          <input type="range" id="severity" min="0" max="100" value="70" aria-label="Severity">
+          <button id="apply">Apply disturbance</button>
+          <p class="hint">Perturbs the process or instrument model across every train. Does not rewind process state.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Dispatches">
+        <div class="section-head"><h2>Dispatches</h2><span class="meta">Command journal</span></div>
+        <div class="dispatches" id="events"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Desalter · <b>synthetic evidence</b> · observed truth only</span>
+    <span>SEED <b id="seed">—</b> · NO NETWORK WRITES · SIMULATOR-ONLY AUTHORITY</span>
+  </footer>
+</div>
+
+<dialog id="commandDialog">
+  <h3 id="commandTag"></h3>
+  <p class="sub" id="commandBounds"></p>
+  <label class="label" for="commandValue">Simulated actuator value</label>
+  <input type="number" id="commandValue" step="any">
+  <div class="actions">
+    <button id="cancelCommand">Cancel</button>
+    <button id="autoCommand">Return to auto</button>
+    <button class="primary" id="submitCommand">Apply manual value</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const token = '__COMMAND_TOKEN__';
+let state = null, train = 'T001', area = 'CDU', trendTag = 'T001_CDU.FURNACE.T.01', commandTarget = '', pending = false;
+
+const fmt = (n, d = 2) => Number.isFinite(n)
+  ? new Intl.NumberFormat('en-US', { maximumFractionDigits: d }).format(n) : '—';
+const clock = s => new Date(s * 1000).toISOString().slice(11, 19);
+const prefix = () => train + '_';
+
+function tags() { return state ? state.tags.filter(r => r.train === train) : []; }
+function find(areaName, suffix) {
+  return tags().find(r => r.area === areaName && r.tag.endsWith(suffix));
+}
+function describe(tag) {
+  const parts = tag.replace(prefix(), '').split('.').slice(1); // drop the unit name
+  if (parts[0] === 'SPLIT') return (parts[1] || '').toLowerCase() + ' split fraction';
+  const kinds = { T: 'temperature', P: 'pressure', FLOW: 'flow', SP: 'setpoint', CONV: 'conversion',
+    V: 'valve position', VALVE: 'valve position', ACT: 'activity', RECOVERY: 'recovery',
+    LEVEL: 'level', PERIOD: 'cycle period', RATIO: 'ratio', H2S: 'H2S flow' };
+  const idx = parts.findIndex(p => kinds[p]);
+  const kind = idx >= 0 ? kinds[parts[idx]] : (parts[0] || '').toLowerCase().replace(/_/g, ' ');
+  const place = parts.slice(0, idx >= 0 ? idx : 1).join(' ').toLowerCase().replace(/_/g, ' ');
+  return (place ? place + ' ' : '') + kind;
+}
+function fail(e) { $('error').textContent = e.message; $('error').hidden = false; }
+
+/* ---------------- figure ---------------- */
+const FIGURE_UNITS = [
+  ['CDU', 28, 138, 130, 38], ['FCC', 220, 56, 168, 28], ['HYDROCRACKER', 220, 92, 168, 28],
+  ['COKER', 220, 128, 168, 28], ['DIESEL_HT', 220, 164, 168, 28], ['NAPHTHA_HT', 220, 200, 168, 28],
+  ['REFORMER', 404, 72, 180, 28], ['SULFUR', 404, 108, 180, 28],
+  ['STEAM_CRACKER', 636, 56, 108, 28], ['AROMATICS', 636, 92, 108, 28], ['NAPHTHA_SPLIT', 636, 128, 108, 28],
+  ['H2_SPLIT', 752, 56, 108, 28], ['POLY_PE', 752, 92, 108, 28], ['POLY_PP', 752, 128, 108, 28],
+];
+const LEAD = { CDU: 'FURNACE.T.01', FCC: 'REACTOR.T.01', HYDROCRACKER: 'REACTOR.T.01',
+  COKER: 'DRUM.T.01', DIESEL_HT: 'REACTOR.T.01', NAPHTHA_HT: 'REACTOR.T.01',
+  REFORMER: 'REACTOR.T.01', SULFUR: 'REACTOR.T.01', STEAM_CRACKER: 'COIL.T.01',
+  AROMATICS: 'COL.T.01', NAPHTHA_SPLIT: 'FEED.FLOW.01', H2_SPLIT: 'FEED.FLOW.01',
+  POLY_PE: 'REACTOR.T.01', POLY_PP: 'REACTOR.T.01' };
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  return n;
+}
+function buildFigure() {
+  const g = $('figUnits');
+  g.replaceChildren();
+  for (const [name, x, y, w, h] of FIGURE_UNITS) {
+    const hit = el('g', { class: 'unit-hit', 'data-area': name, tabindex: '0', role: 'button', 'aria-label': name });
+    hit.append(el('rect', { class: 'unit-box', x, y, width: w, height: h }));
+    const label = el('text', { class: 'unit-name', x: x + w / 2, y: y + 12, 'text-anchor': 'middle' });
+    label.textContent = name.replace(/_/g, ' ');
+    const val = el('text', { class: 'unit-val', x: x + w / 2, y: y + 22, 'text-anchor': 'middle' });
+    val.dataset.val = name;
+    val.textContent = '—';
+    hit.append(label, val);
+    hit.addEventListener('click', () => selectUnit(name));
+    hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectUnit(name); } });
+    g.append(hit);
+  }
+}
+function selectUnit(name) { area = name; render(); }
+
+/* ---------------- trend ---------------- */
+function historyValues(tag) {
+  if (!state || train !== 'T001') return [];
+  return state.history.map(h => h.values[tag]).filter(Number.isFinite);
+}
+function drawTrend() {
+  const svg = $('trend');
+  svg.replaceChildren();
+  const vals = historyValues(trendTag);
+  $('trendLabel').textContent = trendTag.replace(prefix(), '');
+  const W = 420, H = 190, ML = 44, MR = 10, MT = 10, MB = 20;
+  if (vals.length < 2) {
+    const t = el('text', { class: 'axis', x: W / 2, y: H / 2, 'text-anchor': 'middle' });
+    t.textContent = train === 'T001' ? 'collecting samples…' : 'history is recorded for Train 001';
+    svg.append(t);
+    return;
+  }
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo || 1) * 0.12;
+  const y0 = lo - pad, y1 = hi + pad;
+  const px = i => ML + i * (W - ML - MR) / (vals.length - 1);
+  const py = v => MT + (y1 - v) * (H - MT - MB) / (y1 - y0);
+  for (let i = 0; i <= 3; i++) {
+    const v = y0 + (y1 - y0) * i / 3, y = py(v);
+    svg.append(el('line', { class: 'grid', x1: ML, x2: W - MR, y1: y, y2: y }));
+    const t = el('text', { class: 'axis', x: ML - 5, y: y + 2, 'text-anchor': 'end' });
+    t.textContent = fmt(v, 1);
+    svg.append(t);
+  }
+  const points = vals.map((v, i) => px(i) + ',' + py(v)).join(' ');
+  svg.append(el('polygon', { class: 'area', points: `${ML},${H - MB} ${points} ${W - MR},${H - MB}` }));
+  svg.append(el('polyline', { class: 'line', points }));
+  const lastX = px(vals.length - 1), lastY = py(vals[vals.length - 1]);
+  svg.append(el('circle', { class: 'now', cx: lastX, cy: lastY, r: 2.6 }));
+  const now = el('text', { class: 'now-label', x: lastX - 4, y: lastY - 7, 'text-anchor': 'end' });
+  now.textContent = fmt(vals[vals.length - 1]);
+  svg.append(now);
+  const t0 = el('text', { class: 'axis', x: ML, y: H - 6 });
+  t0.textContent = clock(state.history[0].time_s);
+  const t1 = el('text', { class: 'axis', x: W - MR, y: H - 6, 'text-anchor': 'end' });
+  t1.textContent = clock(state.history[state.history.length - 1].time_s);
+  svg.append(t0, t1);
+}
+function drawSpark() {
+  const svg = $('spark');
+  svg.replaceChildren();
+  const vals = historyValues(trendTag);
+  if (vals.length < 2) {
+    $('sparkMin').textContent = $('sparkNow').textContent = $('sparkMax').textContent = '—';
+    return;
+  }
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
+  const pts = vals.map((v, i) => (i * 238 / (vals.length - 1)) + ',' + (50 - (v - lo) * 44 / span)).join(' ');
+  svg.append(el('polyline', { points: pts, style: 'fill:none;stroke:var(--rust);stroke-width:1.4' }));
+  svg.append(el('circle', { cx: 238, cy: 50 - (vals[vals.length - 1] - lo) * 44 / span, r: 2.2, style: 'fill:var(--rust)' }));
+  $('sparkMin').textContent = fmt(lo, 1);
+  $('sparkNow').textContent = fmt(vals[vals.length - 1], 1);
+  $('sparkMax').textContent = fmt(hi, 1);
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  if (!state) return;
+  $('liveDot').className = 'dot-live ok';
+  $('liveState').textContent = state.running ? 'RUNNING' : 'PAUSED';
+  $('scan').textContent = state.scan;
+  $('simClock').textContent = clock(state.time_s) + ' SIM';
+  $('trainLabel').textContent = train;
+  $('edition').textContent = `THE CUT SHEET · SYNTHETIC EDITION · NO. ${state.scan}`;
+  $('seed').textContent = state.run_seed;
+  $('run').textContent = state.running ? 'Pause simulation' : 'Run simulation';
+  $('speed').value = String(state.speed);
+
+  const T = find('CDU', 'FURNACE.T.01'), SP = find('CDU', 'FURNACE.SP.01');
+  const conv = find('FCC', 'REACTOR.CONV.01'), act = find('FCC', 'CAT.ACT.01');
+  const feed = find('CDU', 'FEED.FLOW.01'), level = find('COKER', 'DRUM.LEVEL.01');
+  const dev = (T && SP) ? Math.abs(T.value - SP.value) : null;
+  const scenario = state.scenarios.find(s => s.id === state.scenario);
+
+  /* headline */
+  let head = 'The crude unit is settling into its operating point.';
+  if (T && SP) {
+    head = dev > 1.5
+      ? `The crude furnace is ${dev.toFixed(1)} K off its setpoint, holding ${T.value.toFixed(1)} K.`
+      : `The crude furnace is holding ${T.value.toFixed(1)} K, within ${Math.max(dev, 0.1).toFixed(1)} K of setpoint.`;
+  }
+  if (conv) {
+    const pct = conv.value <= 1 ? conv.value * 100 : conv.value;
+    head += ` The FCC riser is converting ${pct.toFixed(1)} per cent of its charge.`;
+  }
+  $('headline').textContent = head;
+  $('deck').textContent = `Train ${train.slice(1)} of ${state.trains} independent replicas of a fourteen-unit refinery, drawn from a ${state.units / state.trains}-unit flowsheet per train with ${Math.round(state.actuator_count / state.trains)} bounded control surfaces.`;
+  $('leadNote').innerHTML = `NORMAL 72 H SCENARIO · <b>${state.running ? 'RUNNING' : 'PAUSED'}</b> · SPEED ${state.speed}× · ${scenario ? scenario.name.toUpperCase() : 'BASELINE'} · ${state.last_step_ms} MS / SCAN`;
+
+  /* the number */
+  const row = tags().find(r => r.tag === trendTag);
+  if (row) {
+    $('number').firstChild.nodeValue = fmt(row.value, row.uom === 'K' ? 1 : 3);
+    $('numberUnit').textContent = row.uom === 'ratio' ? '' : row.uom;
+    $('numberDesc').textContent = 'observed ' + describe(row.tag);
+  }
+  drawSpark();
+
+  /* marginalia */
+  const marg = [
+    ['Crude charge', feed], ['Riser conversion', conv], ['Catalyst activity', act], ['Coker drum level', level],
+  ];
+  $('marginalia').replaceChildren(...marg.map(([label, r]) => {
+    const d = document.createElement('div');
+    const a = document.createElement('span'); a.textContent = label;
+    const b = document.createElement('b'); b.textContent = r ? fmt(r.value, r.uom === 'K' ? 1 : 3) + ' ' + (r.uom === 'ratio' ? '' : r.uom) : '—';
+    d.append(a, b);
+    return d;
+  }));
+
+  /* figure */
+  document.querySelectorAll('.unit-hit').forEach(g => {
+    const name = g.dataset.area;
+    g.classList.toggle('selected', name === area);
+    const val = g.querySelector('[data-val]');
+    const lead = find(name, LEAD[name] || '') || tags().find(r => r.area === name && r.kind === 'sensor');
+    val.textContent = lead ? fmt(lead.value, 1) + ' ' + (lead.uom === 'ratio' ? '' : lead.uom) : '—';
+  });
+
+  /* readings table */
+  const rows = tags().filter(r => r.area === area).sort((a, b) => a.tag.localeCompare(b.tag));
+  $('tableMeta').textContent = `${area.replace(/_/g, ' ')} · ${rows.length} signals`;
+  $('rows').replaceChildren(...rows.map(r => {
+    const tr = document.createElement('tr');
+    tr.className = 'reading' + (r.tag === trendTag ? ' chosen' : '');
+    const tag = document.createElement('td'); tag.className = 'tag'; tag.textContent = r.tag.replace(prefix(), '');
+    const qty = document.createElement('td'); qty.textContent = describe(r.tag);
+    const val = document.createElement('td'); val.className = 'num'; val.textContent = fmt(r.value, 3);
+    const uom = document.createElement('td'); uom.className = 'unit-cell'; uom.textContent = r.uom;
+    const ctl = document.createElement('td');
+    if (r.writable) {
+      const b = document.createElement('button');
+      b.textContent = r.mode === 'manual' ? 'Manual · edit' : 'Auto · edit';
+      b.addEventListener('click', e => { e.stopPropagation(); openCommand(r); });
+      ctl.append(b);
+    } else ctl.textContent = 'Observed';
+    tr.append(tag, qty, val, uom, ctl);
+    tr.addEventListener('click', () => { trendTag = r.tag; render(); });
+    return tr;
+  }));
+
+  drawTrend();
+
+  /* dispatches */
+  $('events').replaceChildren(...state.events.map(e => {
+    const d = document.createElement('div'); d.className = 'dispatch';
+    const time = document.createElement('time'); time.textContent = clock(e.time_s);
+    const body = document.createElement('div');
+    const kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = e.kind;
+    const p = document.createElement('p'); p.textContent = e.message;
+    body.append(kind, p);
+    d.append(time, body);
+    return d;
+  }));
+}
+
+/* ---------------- commands ---------------- */
+async function cmd(action, target = '', value = null) {
+  try {
+    const r = await fetch('/api/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Lab-Token': token },
+      body: JSON.stringify({ action, target, value }),
+    });
+    const body = await r.json();
+    if (!r.ok) throw Error(body.error);
+    $('error').hidden = true;
+    await poll();
+  } catch (e) { fail(e); }
+}
+function openCommand(r) {
+  commandTarget = r.tag;
+  $('commandTag').textContent = r.tag;
+  $('commandBounds').textContent = `Local simulator only · ${r.limits.join(' … ')} ${r.uom}`;
+  $('commandValue').value = r.value;
+  $('commandValue').min = r.limits[0];
+  $('commandValue').max = r.limits[1];
+  $('commandDialog').showModal();
+}
+$('cancelCommand').addEventListener('click', () => $('commandDialog').close());
+$('submitCommand').addEventListener('click', () => {
+  const input = $('commandValue');
+  if (!input.reportValidity()) return;
+  cmd('actuator', commandTarget, Number(input.value));
+  $('commandDialog').close();
+});
+$('autoCommand').addEventListener('click', () => { cmd('auto', commandTarget); $('commandDialog').close(); });
+
+/* controls */
+$('run').addEventListener('click', () => cmd(state && state.running ? 'pause' : 'run'));
+$('step').addEventListener('click', () => cmd('step'));
+$('speed').addEventListener('change', e => cmd('speed', '', Number(e.target.value)));
+$('train').addEventListener('change', e => {
+  train = e.target.value;
+  trendTag = train + '_CDU.FURNACE.T.01';
+  render();
+});
+$('severity').addEventListener('input', e => { $('severityOut').textContent = e.target.value + '%'; });
+$('apply').addEventListener('click', () => {
+  if ($('scenario').value) cmd('scenario', $('scenario').value, Number($('severity').value) / 100);
+});
+
+/* ---------------- polling ---------------- */
+async function poll() {
+  if (pending) return;
+  pending = true;
+  try {
+    const r = await fetch('/api/state');
+    if (!r.ok) throw Error('Simulator unavailable: ' + r.status);
+    const first = state === null;
+    state = await r.json();
+    if (first) {
+      for (let i = 1; i <= state.trains; i++) {
+        const t = 'T' + String(i).padStart(3, '0');
+        $('train').append(new Option('Train ' + String(i).padStart(3, '0'), t));
+      }
+      for (const s of state.scenarios) $('scenario').append(new Option(s.name, s.id));
+      buildFigure();
+    }
+    render();
+  } catch (e) { fail(e); } finally { pending = false; }
+}
+poll();
+setInterval(poll, 1000);
+</script>
+</body>
+</html>
