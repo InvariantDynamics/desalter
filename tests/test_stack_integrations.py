@@ -201,7 +201,7 @@ def test_operation_proposal_expires_and_has_no_execution_side_effect() -> None:
 
 def test_checked_in_json_schemas_match_pydantic_models() -> None:
     paths = export_schemas(ROOT / "schemas", check=True)
-    assert len(paths) == 32
+    assert len(paths) == 33
 
 
 @pytest.mark.parametrize("dataset_name", ["normal_72h", "fault_campaign_72h"])

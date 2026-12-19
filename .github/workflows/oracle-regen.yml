@@ -1,0 +1,31 @@
+name: oracle-regen
+
+# Experimental: regenerates the CDU oracle fixture with a recorded DWSIM run.
+# Manual dispatch only; the generated fixture is uploaded as an artifact and
+# promoted into oracle/fixtures/ by a reviewed PR, never pushed directly.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  dwsim-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Mono
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mono-devel
+      - name: Download and extract DWSIM
+        run: |
+          curl -sL -o /tmp/dwsim.deb \
+            https://github.com/DanWBR/dwsim/releases/download/v9.0.5/dwsim_9.0.5-amd64.deb
+          mkdir -p /tmp/dwsim && cd /tmp/dwsim
+          ar x /tmp/dwsim.deb data.tar.* && tar xf data.tar.*
+          find /tmp/dwsim -name "DWSIM.Automation.dll" | head -1
+      - name: Build and run the oracle case
+        run: oracle/dwsim/regenerate.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dwsim-oracle-output
+          path: oracle/dwsim/out/

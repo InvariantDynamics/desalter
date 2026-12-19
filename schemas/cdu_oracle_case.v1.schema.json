@@ -1,0 +1,283 @@
+{
+  "$defs": {
+    "OracleConditions": {
+      "additionalProperties": false,
+      "description": "Column operating window: furnace flash conditions and TBP cut points.\n\nProducts are ordered light to heavy; product i occupies the window\n[cut_points_K[i-1], cut_points_K[i]) with open ends.",
+      "properties": {
+        "cut_overlap_sigma_K": {
+          "default": 10.0,
+          "exclusiveMinimum": 0.0,
+          "title": "Cut Overlap Sigma K",
+          "type": "number"
+        },
+        "cut_points_K": {
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "Cut Points K",
+          "type": "array"
+        },
+        "furnace_P_kPa": {
+          "exclusiveMinimum": 0.0,
+          "title": "Furnace P Kpa",
+          "type": "number"
+        },
+        "furnace_T_K": {
+          "exclusiveMinimum": 0.0,
+          "title": "Furnace T K",
+          "type": "number"
+        },
+        "products": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Products",
+          "type": "array"
+        }
+      },
+      "required": [
+        "furnace_T_K",
+        "furnace_P_kPa",
+        "products",
+        "cut_points_K"
+      ],
+      "title": "OracleConditions",
+      "type": "object"
+    },
+    "OracleExpected": {
+      "additionalProperties": false,
+      "properties": {
+        "furnace_duty_kW": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Furnace Duty Kw"
+        },
+        "products": {
+          "additionalProperties": {
+            "$ref": "#/$defs/OracleProduct"
+          },
+          "title": "Products",
+          "type": "object"
+        }
+      },
+      "required": [
+        "products"
+      ],
+      "title": "OracleExpected",
+      "type": "object"
+    },
+    "OracleFeed": {
+      "additionalProperties": false,
+      "properties": {
+        "P_kPa": {
+          "exclusiveMinimum": 0.0,
+          "title": "P Kpa",
+          "type": "number"
+        },
+        "T_K": {
+          "exclusiveMinimum": 0.0,
+          "title": "T K",
+          "type": "number"
+        },
+        "components": {
+          "items": {
+            "$ref": "#/$defs/OraclePseudoComponent"
+          },
+          "minItems": 2,
+          "title": "Components",
+          "type": "array"
+        },
+        "flow_kg_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Flow Kg S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "flow_kg_s",
+        "T_K",
+        "P_kPa",
+        "components"
+      ],
+      "title": "OracleFeed",
+      "type": "object"
+    },
+    "OracleProduct": {
+      "additionalProperties": false,
+      "properties": {
+        "flow_kg_s": {
+          "minimum": 0.0,
+          "title": "Flow Kg S",
+          "type": "number"
+        },
+        "tbp50_K": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tbp50 K"
+        }
+      },
+      "required": [
+        "flow_kg_s"
+      ],
+      "title": "OracleProduct",
+      "type": "object"
+    },
+    "OracleProvenance": {
+      "additionalProperties": false,
+      "description": "Who generated the expected values and how.",
+      "properties": {
+        "generated_at": {
+          "title": "Generated At",
+          "type": "string"
+        },
+        "generator": {
+          "title": "Generator",
+          "type": "string"
+        },
+        "interim": {
+          "default": true,
+          "title": "Interim",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "generator",
+        "generated_at",
+        "source"
+      ],
+      "title": "OracleProvenance",
+      "type": "object"
+    },
+    "OraclePseudoComponent": {
+      "additionalProperties": false,
+      "description": "One characterized feed cut, self-contained for regeneration.",
+      "properties": {
+        "mass_fraction": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Mass Fraction",
+          "type": "number"
+        },
+        "mw": {
+          "exclusiveMinimum": 0.0,
+          "title": "Mw",
+          "type": "number"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "sg": {
+          "exclusiveMinimum": 0.0,
+          "title": "Sg",
+          "type": "number"
+        },
+        "tb_k": {
+          "exclusiveMinimum": 0.0,
+          "title": "Tb K",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "tb_k",
+        "sg",
+        "mw",
+        "mass_fraction"
+      ],
+      "title": "OraclePseudoComponent",
+      "type": "object"
+    },
+    "OracleTolerances": {
+      "additionalProperties": false,
+      "properties": {
+        "duty_rel": {
+          "default": 0.1,
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Duty Rel",
+          "type": "number"
+        },
+        "flow_rel": {
+          "default": 0.05,
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Flow Rel",
+          "type": "number"
+        },
+        "tbp50_K": {
+          "default": 15.0,
+          "exclusiveMinimum": 0.0,
+          "title": "Tbp50 K",
+          "type": "number"
+        }
+      },
+      "title": "OracleTolerances",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One CDU oracle case: feed, conditions, expected products, tolerances.",
+  "properties": {
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "conditions": {
+      "$ref": "#/$defs/OracleConditions"
+    },
+    "expected": {
+      "$ref": "#/$defs/OracleExpected"
+    },
+    "feed": {
+      "$ref": "#/$defs/OracleFeed"
+    },
+    "provenance": {
+      "$ref": "#/$defs/OracleProvenance"
+    },
+    "schema_id": {
+      "const": "desalter.oracle/cdu-case@1",
+      "default": "desalter.oracle/cdu-case@1",
+      "title": "Schema Id",
+      "type": "string"
+    },
+    "tolerances": {
+      "$ref": "#/$defs/OracleTolerances"
+    }
+  },
+  "required": [
+    "case_id",
+    "provenance",
+    "feed",
+    "conditions",
+    "expected"
+  ],
+  "title": "CduOracleCase",
+  "type": "object"
+}
