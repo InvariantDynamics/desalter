@@ -15,6 +15,11 @@ from .runtime import LabCommand, LabConfig, LabRuntime
 LOG = logging.getLogger(__name__)
 
 
+def page(name: str, command_token: str) -> bytes:
+    """Render one of the packaged lab pages with the command token bound."""
+    return Path(__file__).with_name(name).read_text().replace('__COMMAND_TOKEN__', command_token).encode()
+
+
 def serve(config: LabConfig, port: int = 8766, feed=None, feed_interval: float = 2.0):
     lab = LabRuntime(config)
     stop = Event()
@@ -44,8 +49,9 @@ def serve(config: LabConfig, port: int = 8766, feed=None, feed_interval: float =
             if not self.valid_host():
                 return self.send(403, {'error': 'Invalid host'})
             if self.path == '/':
-                html = Path(__file__).with_name('console.html').read_text().replace('__COMMAND_TOKEN__', token)
-                return self.send(200, html.encode(), 'text/html; charset=utf-8')
+                return self.send(200, page('console.html', token), 'text/html; charset=utf-8')
+            if self.path == '/sheet':
+                return self.send(200, page('cut_sheet.html', token), 'text/html; charset=utf-8')
             if self.path == '/api/state':
                 data = lab.snapshot()
                 if feed is not None:
