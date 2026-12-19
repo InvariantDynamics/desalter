@@ -34,7 +34,7 @@ class OracleCase
         var liquid = (MaterialStream)sim.AddObject(ObjectType.MaterialStream, 250, 80, "LIQUID");
         var duty = (EnergyStream)sim.AddObject(ObjectType.EnergyStream, 100, 90, "DUTY");
         var heater = (Heater)sim.AddObject(ObjectType.Heater, 100, 50, "FURNACE");
-        var flash = (FlashTank)sim.AddObject(ObjectType.FlashTank, 200, 50, "FLASH");
+        var flash = (Vessel)sim.AddObject(ObjectType.Vessel, 200, 50, "FLASH");
 
         heater.ConnectFeedMaterialStream(feed, 0);
         heater.ConnectProductMaterialStream(hot, 0);
@@ -59,11 +59,11 @@ class OracleCase
 
         interf.CalculateFlowsheet2(sim);
 
-        double dutyKw = duty.EnergyFlow.GetValueOrDefault();
-        double heaterDuty = heater.Duty.GetValueOrDefault();
-        double vaporKgS = vapor.GetMassFlow().GetValueOrDefault();
-        double liquidKgS = liquid.GetMassFlow().GetValueOrDefault();
-        double vaporT = vapor.GetTemperature().GetValueOrDefault();
+        double dutyKw = Convert.ToDouble(duty.EnergyFlow);
+        double heaterDuty = Convert.ToDouble(heater.Duty);
+        double vaporKgS = Convert.ToDouble(vapor.GetMassFlow());
+        double liquidKgS = Convert.ToDouble(liquid.GetMassFlow());
+        double vaporT = Convert.ToDouble(vapor.GetTemperature());
 
         var json = string.Join("\n", new[]
         {

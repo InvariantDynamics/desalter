@@ -11,7 +11,8 @@ OUT_DIR="$(pwd)/oracle/dwsim/out"
 mkdir -p "$OUT_DIR"
 
 REFS=(-r:"$DWSIM_LIB/DWSIM.Automation.dll" -r:"$DWSIM_LIB/DWSIM.Interfaces.dll"
-      -r:"$DWSIM_LIB/DWSIM.Thermodynamics.dll" -r:"$DWSIM_LIB/DWSIM.UnitOperations.dll")
+      -r:"$DWSIM_LIB/DWSIM.Thermodynamics.dll" -r:"$DWSIM_LIB/DWSIM.UnitOperations.dll"
+      -r:"$DWSIM_LIB/CapeOpen.dll")
 for dll in DWSIM.FlowsheetSolver DWSIM.SharedClasses DWSIM.SharedClassesCSharp \
            DWSIM.GlobalSettings DWSIM.Math DWSIM.FlowsheetBase; do
   [ -f "$DWSIM_LIB/$dll.dll" ] && REFS+=(-r:"$DWSIM_LIB/$dll.dll")
