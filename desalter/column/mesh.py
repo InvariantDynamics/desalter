@@ -24,7 +24,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Sequence
 
-from ..core.components import COMPONENTS
+from ..core.components import component_data
 from ..core.stream import Stream
 from ..thermo.energy import equilibrium_enthalpy_flow
 from ..thermo.registry import lookup_pseudo_component
@@ -38,7 +38,7 @@ def component_mw(component: str) -> float:
     pc = lookup_pseudo_component(component)
     if pc is not None:
         return pc.mw
-    return COMPONENTS.get(component, {}).get("mw", _DEFAULT_MW)
+    return component_data(component)["mw"]
 
 
 def mole_fractions(comp: dict[str, float]) -> dict[str, float]:

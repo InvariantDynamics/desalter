@@ -16,7 +16,7 @@ process-global, so instances share it.
 """
 from __future__ import annotations
 
-from ..core.components import COMPONENTS
+from ..core.components import component_data
 from ..core.stream import Stream
 from .assay import generate_pseudo_components
 from .provider import PhaseState, ThermoProperties
@@ -50,15 +50,27 @@ _REAL_COMPONENTS: dict[str, str] = {
     "H2S": "H2S",
     "ETHYLENE": "ethylene",
     "PROPYLENE": "propene",
+    "WATER": "water",
+    "ETHANOL": "ethanol",
 }
+
+_SYSTEMS = {"srk": "SystemSrkEos", "nrtl": "SystemNRTL"}
 
 
 class NeqSimThermo:
-    """Deterministic SRK flash through NeqSim/JPype."""
+    """Deterministic NeqSim flash through JPype.
+
+    ``system`` selects the thermodynamic model: ``"srk"`` (default, equation
+    of state over TBP fractions) or ``"nrtl"`` (activity model for database
+    components, used for polar systems such as water/ethanol).
+    """
 
     name = "neqsim"
 
-    def __init__(self) -> None:
+    def __init__(self, system: str = "srk") -> None:
+        if system not in _SYSTEMS:
+            raise ValueError(f"unknown NeqSim system {system!r}; expected one of {sorted(_SYSTEMS)}")
+        self.system = system
         try:
             from neqsim import jneqsim
         except Exception as exc:  # ImportError or JVM startup failure
@@ -69,9 +81,13 @@ class NeqSimThermo:
         self._j = jneqsim
 
     # -- internals ---------------------------------------------------------
+    def _new_fluid(self, T: float, P_kPa: float):
+        cls = getattr(self._j.thermo.system, _SYSTEMS[self.system])
+        return cls(T, max(P_kPa, 1e-6) / 100.0)
+
     def _build(self, stream: Stream) -> tuple[object, list[str]]:
         # NeqSim pressures are bara; the simulator uses kPa.
-        fluid = self._j.thermo.system.SystemSrkEos(stream.T, max(stream.P, 1e-6) / 100.0)
+        fluid = self._new_fluid(stream.T, stream.P)
         names: list[str] = []
         for component, mass_frac in stream.comp.items():
             if mass_frac <= 0.0:
@@ -84,6 +100,10 @@ class NeqSimThermo:
                 fluid.addComponent(real, moles)
             elif pc is not None:
                 fluid.addTBPfraction(component, moles, pc.mw / 1000.0, pc.sg)
+            elif self.system == "nrtl":
+                raise ValueError(
+                    f"NRTL supports database components only; {component!r} is neither "
+                    "registered nor a known real species")
             else:
                 fluid.addTBPfraction(component, moles, mw / 1000.0,
                                      PSEUDO_COMPONENT_SG.get(component, _DEFAULT_SG))
@@ -185,7 +205,7 @@ def _mw(component: str) -> float:
     pc = lookup_pseudo_component(component)
     if pc is not None:
         return pc.mw
-    return COMPONENTS.get(component, {}).get("mw", _DEFAULT_MW)
+    return component_data(component)["mw"]
 
 
 def _mass_fractions(mol: dict[str, float]) -> dict[str, float]:

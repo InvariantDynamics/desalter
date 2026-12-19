@@ -130,16 +130,12 @@ operations and evidence layers, rather than reimplementing one.
 - [x] Inside-Out solver, step 4: outer loop with damped, bounded per-stage
   T/V Newton updates (quasi-Newton Jacobian from K(T) and phase enthalpies),
   converging on max|dT| and max|dV|/V.
-- [ ] DWSIM water/ethanol reproduction (step 4 validation): blocked on three
-  missing pieces, not attempted with a fudged tolerance:
-  1. real-component support in the providers (water/ethanol are not on the
-     hydrocarbon slate);
-  2. spec-driven boundaries (reflux ratio, bottoms molar flow) in the
-     outer-loop configuration;
-  3. an activity-model provider (NRTL or CPA) to match DWSIM's NRTL
-     thermodynamics.
-  The recorded hydrocarbon column fixture is the validation target until
-  then.
+- [~] DWSIM water/ethanol reproduction: real-component inputs, spec-driven
+  boundaries, and an NRTL provider are delivered, and the NRTL model is
+  validated against the ethanol/water azeotrope. The 20-stage column itself
+  still does not converge (the successive-substitution outer loop oscillates
+  around the azeotrope); tracked as an xfail. Next: the theta-linearized
+  inner update and azeotrope-aware initialization.
 - [x] Solver upgrade: opt-in instant propagation (zero stream lag) and
   Wegstein recycle convergence with snapshot/restore around iterations;
   default lagged path unchanged and byte-identical.

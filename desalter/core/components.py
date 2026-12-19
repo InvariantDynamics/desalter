@@ -23,7 +23,19 @@ COMPONENTS: dict[str, dict[str, float]] = {
 
 SLATE: list[str] = list(COMPONENTS.keys())
 
+# Real species for the activity-model / rigorous path. Deliberately separate
+# from COMPONENTS: the lumped slate (and every dataset) stays unchanged.
+REAL_COMPONENTS: dict[str, dict[str, float]] = {
+    "WATER":   {"mw": 18.015, "cp_a": 4.18, "cp_b": 0.0010, "tb": 373.15},
+    "ETHANOL": {"mw": 46.068, "cp_a": 2.44, "cp_b": 0.0020, "tb": 351.45},
+}
+
 _DEFAULT = {"mw": 100.0, "cp_a": 2.0, "cp_b": 0.0007, "tb": 500.0}
+
+
+def component_data(name: str) -> dict[str, float]:
+    """Properties for a slate or real species; the default when unknown."""
+    return COMPONENTS.get(name) or REAL_COMPONENTS.get(name) or _DEFAULT
 
 
 def mix_props(comp: dict[str, float], T: float = 298.15) -> dict[str, float]:
@@ -34,7 +46,7 @@ def mix_props(comp: dict[str, float], T: float = 298.15) -> dict[str, float]:
     mw = 0.0
     cp = 0.0
     for name, frac in comp.items():
-        p = COMPONENTS.get(name, _DEFAULT)
+        p = component_data(name)
         w = frac / total
         mw += w * p["mw"]
         cp += w * (p["cp_a"] + p["cp_b"] * (T - 298.15))
