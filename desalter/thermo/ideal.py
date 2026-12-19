@@ -82,6 +82,16 @@ class IdealThermo:
         P = max(stream.P, 1e-9)
         return {c: self.vapor_pressure(c, stream.T) / P for c in stream.comp}
 
+    def heat_of_vaporization(self, stream: Stream) -> float:
+        """Mass-weighted latent heat in kJ/kg from Trouton's rule.
+
+        ``dHvap_i = 88 J/(mol K) * Tb_i``, divided by the component molecular
+        weight gives kJ/kg. A screening estimate: it is good for the bulk
+        hydrocarbon cuts and poor for permanent gases (H2), which carry
+        negligible mass anyway.
+        """
+        return sum(w * _TROUTON * _tb(c) / _mw(c) for c, w in stream.comp.items())
+
     def flash(self, stream: Stream) -> PhaseState:
         T, P = stream.T, stream.P
         if stream.flow <= 0.0 or not stream.comp:

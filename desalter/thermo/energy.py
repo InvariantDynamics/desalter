@@ -43,6 +43,37 @@ def enthalpy_flow(stream: Stream, provider) -> float:
     return stream.flow * provider.properties(stream).h
 
 
+def equilibrium_enthalpy_flow(stream: Stream, provider,
+                              T: float | None = None, P: float | None = None) -> float:
+    """Enthalpy flow (kW) including the heat of vaporization at T/P.
+
+    The equilibrium vapor fraction comes from the provider's flash. A
+    provider whose ``properties`` enthalpy is single-phase (the ideal model)
+    adds ``beta * heat_of_vaporization``; a rigorous provider (NeqSim)
+    already returns the flashed mixture enthalpy.
+    """
+    s = stream if T is None and P is None else stream.copy(T=T, P=P)
+    if s.flow <= 0.0 or not s.comp:
+        return 0.0
+    beta = provider.flash(s).vapor_fraction
+    h = provider.properties(s).h
+    latent = getattr(provider, "heat_of_vaporization", None)
+    if latent is not None:
+        h += beta * latent(s)
+    return s.flow * h
+
+
+def heater_duty_kw(feed: Stream, T_out: float, P_out: float, provider) -> float:
+    """Furnace/heater duty (kW) from the feed to an outlet T/P.
+
+    This is the equilibrium basis the DWSIM heater records, as opposed to the
+    unit-level implied duty (which nets over all products and excludes the
+    column's internal reflux).
+    """
+    return (equilibrium_enthalpy_flow(feed, provider, T=T_out, P=P_out)
+            - equilibrium_enthalpy_flow(feed, provider))
+
+
 @dataclass(frozen=True)
 class UnitEnergy:
     """Energy flows across one unit at one instant."""

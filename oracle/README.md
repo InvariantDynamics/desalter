@@ -46,9 +46,10 @@ FAIL  lpg (sharp cut at the slate boundary), diesel, and the lvgo/hvgo split
 consumes the fixture feed at pseudo-component resolution and passes every
 product flow and TBP50 exactly on both fixtures.
 
-Against the recorded DWSIM fixture, the honest gaps are the duty and the
-flash fractions: the implied-duty basis excludes latent heat (−35%), the
-ideal provider over-flashes (0.90 vs 0.71 recorded) and over-recovers at
-vacuum (0.79 vs 0.38); the SRK provider narrows the duty gap (−12%) and
-moves the flash fractions closer. Closing those is the duty-basis and
-characterization work on the Phase 2C roadmap.
+Against the recorded DWSIM fixture, the honest gaps are the flash fractions:
+the ideal provider over-flashes (0.90 vs 0.71 recorded) and over-recovers at
+vacuum (0.79 vs 0.38); the SRK provider moves the flash fractions closer.
+The duty gap is closed by the equilibrium heater basis (`heater_duty_kw`):
+88.2 MW ideal and 98.7 MW SRK against 92.95 MW recorded (5-6 %), where the
+net unit implied duty is 35 % low. Remaining work is the characterization
+alignment and a recorded rigorous-column fixture with side draws.

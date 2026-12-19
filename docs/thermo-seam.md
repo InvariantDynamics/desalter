@@ -125,6 +125,13 @@ closure gate runs on the settled CDU -> FCC reference config; the full
 scenario with continuous dynamics (coker cycle, catalyst decay) is bounded at
 0.5 % physical non-closure with the terms reported explicitly.
 
+Two duty bases exist. The net unit implied duty above nets over all products
+and excludes a column's internal reflux. The heater basis
+(`heater_duty_kw`) integrates the feed to furnace conditions using the
+equilibrium enthalpy, including the heat of vaporization from the provider's
+flash. Against the recorded DWSIM fixture, the heater basis agrees within
+5.1 % (ideal) and 6.2 % (SRK), where the net implied duty is 35 % low.
+
 Provider reference states differ (ideal: liquid at 298.15 K; NeqSim: internal
 reference), so only same-provider enthalpy differences enter the accounting.
 

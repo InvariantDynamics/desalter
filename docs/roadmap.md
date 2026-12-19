@@ -106,8 +106,11 @@ operations and evidence layers, rather than reimplementing one.
   drawing (passes both oracle fixtures exactly), equilibrium flash state,
   opt-in equilibrium VDU routing, oracle harness in CI, and a recorded
   DWSIM 11 fixture (duty + flash fractions) regenerated via pythonnet.
-  Remaining: latent-heat duty basis, characterization alignment, and a
-  recorded rigorous-column fixture with side draws.
+  Remaining: characterization alignment and a recorded rigorous-column
+  fixture with side draws.
+- [x] Equilibrium heater duty basis: `heater_duty_kw` includes the heat of
+  vaporization; agrees with the recorded DWSIM furnace duty within 6%
+  (ideal 5.1%, SRK 6.2%) where the net implied duty is 35% low.
 - [x] Solver upgrade: opt-in instant propagation (zero stream lag) and
   Wegstein recycle convergence with snapshot/restore around iterations;
   default lagged path unchanged and byte-identical.
