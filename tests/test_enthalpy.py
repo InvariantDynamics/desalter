@@ -3,6 +3,8 @@ import pytest
 
 from desalter.core.stream import Stream
 from desalter.thermo import IdealThermo, ThermoProperties
+from desalter.thermo.energy import (enthalpy_flow, equilibrium_enthalpy_flow,
+                                    heater_duty_kw)
 
 T_REF = 298.15
 
@@ -59,3 +61,36 @@ def test_neqsim_enthalpy_is_finite_and_monotonic_in_liquid():
 def test_thermo_properties_requires_enthalpy():
     with pytest.raises(TypeError):
         ThermoProperties(mw=100.0, cp=2.0, density=800.0)  # missing h
+
+
+def test_latent_heat_is_plausible_and_decreases_with_boiling_point():
+    thermo = IdealThermo()
+    naphtha = Stream(flow=1.0, T=400.0, comp={"NAPHTHA": 1.0})
+    diesel = Stream(flow=1.0, T=400.0, comp={"DIESEL": 1.0})
+    # Trouton: 88 J/(mol K) * Tb / MW -> kJ/kg.
+    assert thermo.heat_of_vaporization(naphtha) == pytest.approx(88.0 * 420.0 / 105.0)
+    assert thermo.heat_of_vaporization(diesel) == pytest.approx(88.0 * 580.0 / 210.0)
+    assert thermo.heat_of_vaporization(naphtha) > thermo.heat_of_vaporization(diesel)
+
+
+def test_equilibrium_enthalpy_equals_sensible_below_bubble_point():
+    thermo = IdealThermo()
+    s = Stream(flow=10.0, T=350.0, P=5000.0, comp={"DIESEL": 1.0})
+    assert equilibrium_enthalpy_flow(s, thermo) == pytest.approx(enthalpy_flow(s, thermo))
+
+
+def test_equilibrium_enthalpy_exceeds_sensible_when_vaporizing():
+    thermo = IdealThermo()
+    s = Stream(flow=100.0, T=643.0, P=180.0,
+               comp={"NAPHTHA": 0.4, "DIESEL": 0.3, "VGO": 0.3})
+    assert thermo.flash(s).vapor_fraction > 0.0
+    assert equilibrium_enthalpy_flow(s, thermo) > enthalpy_flow(s, thermo)
+
+
+def test_heater_duty_is_positive_and_exceeds_liquid_sensible():
+    thermo = IdealThermo()
+    cold = Stream(flow=100.0, T=320.0, P=400.0, comp={"NAPHTHA": 0.5, "DIESEL": 0.5})
+    duty = heater_duty_kw(cold, 643.0, 180.0, thermo)
+    sensible = 100.0 * (thermo.properties(cold.copy(T=643.0)).h
+                        - thermo.properties(cold).h)
+    assert duty > sensible > 0.0

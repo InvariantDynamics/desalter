@@ -18,7 +18,8 @@ import pytest
 
 from desalter.core.stream import Stream
 from desalter.oracle import CduOracleCase, ProductResult, compare
-from desalter.thermo import IdealThermo, clear_registry, register_pseudo_components
+from desalter.thermo import (IdealThermo, clear_registry, heater_duty_kw,
+                             register_pseudo_components)
 from desalter.thermo.assay import PseudoComponent
 from desalter.thermo.energy import unit_energy
 from desalter.units.assay_cdu import AssayCDU
@@ -53,7 +54,7 @@ def run_assay_cdu(case, **params):
     actual = {p: ProductResult(flow_kg_s=unit.outputs[p].flow,
                                tbp50_K=unit.outputs[p].T if unit.outputs[p].flow > 0 else None)
               for p in unit.PORTS}
-    return unit, actual
+    return unit, actual, feed
 
 
 def test_fixture_is_recorded_not_interim(case):
@@ -65,7 +66,7 @@ def test_fixture_is_recorded_not_interim(case):
 
 
 def test_windows_mode_matches_recorded_products(case):
-    unit, actual = run_assay_cdu(case)
+    unit, actual, _ = run_assay_cdu(case)
     report = compare(case, actual)
     flow_devs = [d for d in report.deviations if d.field in ("flow_kg_s", "tbp50_K")]
     assert flow_devs
@@ -73,7 +74,7 @@ def test_windows_mode_matches_recorded_products(case):
 
 
 def test_known_gaps_are_reported_not_hidden(case):
-    unit, actual = run_assay_cdu(case)
+    unit, actual, _ = run_assay_cdu(case)
     report = compare(case, actual,
                      actual_duty_kW=unit_energy(unit, IdealThermo()).implied_duty,
                      actual_flash_vf=unit.vapor_fraction,
@@ -86,13 +87,40 @@ def test_known_gaps_are_reported_not_hidden(case):
     print("\n" + report.summary())
 
 
+def test_equilibrium_duty_basis_matches_recorded_dwsim(case):
+    """Furnace duty with the heat of vaporization agrees with DWSIM within 10%.
+
+    This is the heater basis (feed -> furnace outlet), not the net unit implied
+    duty: it includes latent heat and is what the DWSIM heater records.
+    """
+    _, _, feed = run_assay_cdu(case)
+    recorded = case.expected.furnace_duty_kW
+    assert recorded is not None
+    duty = heater_duty_kw(feed, case.conditions.furnace_T_K, case.conditions.furnace_P_kPa,
+                          IdealThermo())
+    assert abs(duty - recorded) / recorded < 0.10
+
+
+def test_neqsim_equilibrium_duty_basis_matches_recorded_dwsim(case):
+    try:
+        from desalter.thermo.neqsim import NeqSimThermo
+        provider = NeqSimThermo()
+    except Exception as exc:
+        pytest.skip(f"NeqSim unavailable: {exc}")
+    _, _, feed = run_assay_cdu(case)
+    recorded = case.expected.furnace_duty_kW
+    duty = heater_duty_kw(feed, case.conditions.furnace_T_K, case.conditions.furnace_P_kPa,
+                          provider)
+    assert abs(duty - recorded) / recorded < 0.10
+
+
 def test_neqsim_equilibrium_mode_reports_against_dwsim(case):
     try:
         from desalter.thermo.neqsim import NeqSimThermo
         NeqSimThermo()
     except Exception as exc:
         pytest.skip(f"NeqSim unavailable: {exc}")
-    unit, actual = run_assay_cdu(case, vdu_mode="equilibrium", provider="neqsim")
+    unit, actual, _ = run_assay_cdu(case, vdu_mode="equilibrium", provider="neqsim")
     from desalter.thermo.neqsim import NeqSimThermo
     report = compare(case, actual,
                      actual_duty_kW=unit_energy(unit, NeqSimThermo()).implied_duty,
