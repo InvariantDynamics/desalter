@@ -25,6 +25,7 @@ Integration
 """
 from __future__ import annotations
 
+import copy
 import json
 import time as _time
 from dataclasses import dataclass, field
@@ -94,6 +95,7 @@ def normalize_config(config: Any) -> dict:
         "streams": streams,
         "control_loops": list(getattr(config, "control_loops", None) or []),
         "faults": faults,
+        "solver": _cfg(config, "solver", None) or getattr(config, "solver", None) or {},
         "run_config": config.model_dump() if hasattr(config, "model_dump") else {},
     }
 
@@ -128,6 +130,54 @@ class Simulation:
         self.scheduler = self._build_scheduler()
         self.control_loops = self._build_control_loops()
         self.logger = self._build_logger()
+        self._build_solver()
+
+    # ------------------------------------------------------------------ solver
+    def _build_solver(self) -> None:
+        """Solver options. Default ("lagged") is exactly the historic behavior:
+        all inputs resolve from previous-step outputs, one Picard lag on
+        recycles. "instant" propagates each unit's inputs from current-step
+        upstream outputs and can iterate recycles to convergence.
+
+        solver = {"propagation": "lagged"|"instant",
+                  "recycle": {"method": "lag"|"fixed"|"wegstein",
+                              "tol": 1e-8, "max_iter": 50}}
+        """
+        solver = _cfg(self.config, "solver", {}) or {}
+        self._propagation = str(_cfg(solver, "propagation", "lagged")).lower()
+        if self._propagation not in ("lagged", "instant"):
+            raise ValueError(f"unknown solver propagation {self._propagation!r}")
+        recycle = _cfg(solver, "recycle", {}) or {}
+        self._recycle_method = str(_cfg(recycle, "method", "lag")).lower()
+        if self._recycle_method not in ("lag", "fixed", "wegstein"):
+            raise ValueError(f"unknown recycle method {self._recycle_method!r}")
+        self._recycle_tol = float(_cfg(recycle, "tol", 1e-8))
+        self._recycle_max_iter = int(_cfg(recycle, "max_iter", 50))
+        self.last_recycle_iterations = 0
+        self.last_recycle_residual = 0.0
+        self._cycle_edges: list[tuple[str, str, str, str]] = []
+        self._cycle_units: set[str] = set()
+        if self._propagation == "instant":
+            self._compute_cycles()
+
+    def _compute_cycles(self) -> None:
+        """Tear edges = edges whose destination can reach their source.
+        Cycle units = units lying on any cycle (u reachable from u)."""
+        adj: dict[str, set[str]] = {n: set() for n in self.units}
+        for su, _, du, _ in self.edges:
+            adj[su].add(du)
+        reach: dict[str, set[str]] = {n: set() for n in adj}
+        for n in adj:
+            stack, seen = [n], set()
+            while stack:
+                cur = stack.pop()
+                for nxt in adj[cur]:
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        reach[n].add(nxt)
+                        stack.append(nxt)
+        self._cycle_edges = [e for e in self.edges if e[2] in reach.get(e[0], ())]
+        self._cycle_units = {n for n in adj if n in reach[n]}
 
     # ------------------------------------------------------------------ build
     def _build(self) -> None:
@@ -256,26 +306,45 @@ class Simulation:
         return m
 
     def _resolve_inputs(self) -> None:
-        """Wire current stream objects into unit input ports.
+        """Wire current stream objects into unit input ports (lagged mode).
 
-        Multiple edges into the same port are mixed (mass-weighted), and
-        feed-spec streams are scaled by the destination unit's feed multiplier
-        (feed valve + PumpTrip/FeedChange faults).
+        Identical to resolving every unit in order; kept as the default path.
         """
-        port_streams: dict[tuple[str, str], list[Stream]] = {}
+        for uname in self.order:
+            self._resolve_unit_inputs(uname)
+
+    def _resolve_unit_inputs(self, uname: str,
+                             tears: dict[tuple[str, str, str, str], Stream] | None = None
+                             ) -> None:
+        """Resolve one unit's inputs from current upstream outputs.
+
+        Multiple edges into the same port are mixed (mass-weighted) in edge
+        order, and feed-spec streams are scaled by the destination unit's feed
+        multiplier. ``tears`` overrides the source stream for recycle edges
+        during recycle iteration.
+        """
+        port_streams: dict[str, list[Stream]] = {}
         for su, sp, du, dp in self.edges:
-            s = self.units[su].outputs.get(sp)
+            if du != uname:
+                continue
+            if tears is not None and (su, sp, du, dp) in tears:
+                s = tears[(su, sp, du, dp)]
+            else:
+                s = self.units[su].outputs.get(sp)
             if s is not None:
-                port_streams.setdefault((du, dp), []).append(s)
-        for (du, dp), ss in port_streams.items():
+                port_streams.setdefault(dp, []).append(s)
+        unit = self.units[uname]
+        for dp, ss in port_streams.items():
             acc = ss[0]
             for s in ss[1:]:
                 acc = acc.mix(s)
-            self.units[du].inputs[dp] = acc
+            unit.inputs[dp] = acc
         for fname, du, dp in self.feed_edges:
+            if du != uname:
+                continue
             spec = self.feed_specs[fname]
-            mult = self._feed_multiplier(self.units[du])
-            self.units[du].inputs[dp] = Stream(
+            mult = self._feed_multiplier(unit)
+            unit.inputs[dp] = Stream(
                 flow=spec.get("flow", 0.0) * mult,
                 T=spec.get("T", 298.15),
                 P=spec.get("P", 101.325),
@@ -402,14 +471,138 @@ class Simulation:
 
     # ------------------------------------------------------------------ run
     def step(self) -> None:
-        self._resolve_inputs()
-        self._update_controllers()
-        self._update_faults()
-        for uname in self.order:
-            unit = self.units[uname]
-            unit._last_t = self.t  # lets sensors() apply time-dependent fault effects
-            unit.step(self.dt, self.t)
+        if self._propagation == "instant":
+            self._update_controllers()
+            self._update_faults()
+            self._step_instant()
+        else:
+            self._resolve_inputs()
+            self._update_controllers()
+            self._update_faults()
+            for uname in self.order:
+                unit = self.units[uname]
+                unit._last_t = self.t  # lets sensors() apply time-dependent fault effects
+                unit.step(self.dt, self.t)
         self.t += self.dt
+
+    def _step_unit(self, uname: str) -> None:
+        unit = self.units[uname]
+        unit._last_t = self.t
+        unit.step(self.dt, self.t)
+
+    def _step_instant(self) -> None:
+        """Forward units consume current-step upstream outputs; cycle units are
+        handled by the recycle solver."""
+        for uname in self.order:
+            if uname in self._cycle_units:
+                continue
+            self._resolve_unit_inputs(uname)
+            self._step_unit(uname)
+        self._converge_recycles()
+
+    # ------------------------------------------------------------------ recycles
+    @staticmethod
+    def _snapshot(unit: Any) -> dict:
+        """State for recycle iteration: everything except wiring and rng.
+        Restored per iteration so stepping during convergence does not
+        double-integrate unit dynamics."""
+        return {k: copy.deepcopy(v) for k, v in vars(unit).items()
+                if k not in ("inputs", "outputs", "rng")}
+
+    @staticmethod
+    def _restore(unit: Any, snap: dict) -> None:
+        for k, v in snap.items():
+            setattr(unit, k, copy.deepcopy(v))
+
+    @staticmethod
+    def _stream_vector(s: Stream, keys: tuple[str, ...]) -> np.ndarray:
+        return np.array([s.flow, s.T, s.P,
+                         *[s.comp.get(k, 0.0) for k in keys]], dtype=float)
+
+    @staticmethod
+    def _vector_stream(keys: tuple[str, ...], v: np.ndarray) -> Stream:
+        return Stream(flow=max(0.0, float(v[0])), T=max(1.0, float(v[1])),
+                      P=max(1e-6, float(v[2])),
+                      comp={k: max(0.0, float(x)) for k, x in zip(keys, v[3:])})
+
+    @staticmethod
+    def _union_keys(*streams: Stream) -> tuple[str, ...]:
+        keys: set[str] = set()
+        for s in streams:
+            keys.update(s.comp)
+        return tuple(sorted(keys))
+
+    def _converge_recycles(self) -> None:
+        self.last_recycle_iterations = 0
+        self.last_recycle_residual = 0.0
+        if not self._cycle_units:
+            return
+        if self._recycle_method == "lag":
+            # One Gauss-Seidel sweep: cycle units consume current outputs
+            # (tear edges therefore carry up to one step of lag).
+            for uname in self.order:
+                if uname in self._cycle_units:
+                    self._resolve_unit_inputs(uname)
+                    self._step_unit(uname)
+            return
+
+        snapshots = {n: self._snapshot(self.units[n]) for n in self._cycle_units}
+        tear_keys: dict[tuple, tuple[str, ...]] = {}
+        tear_use: dict[tuple, Stream] = {}
+        for e in self._cycle_edges:
+            current = self.units[e[0]].outputs.get(e[1], Stream())
+            tear_keys[e] = self._union_keys(current)
+            tear_use[e] = current.copy()
+        history: dict[tuple, tuple[tuple[str, ...], np.ndarray, np.ndarray]] = {}
+
+        residual = float("inf")
+        iteration = 0
+        while iteration < self._recycle_max_iter:
+            iteration += 1
+            for n, snap in snapshots.items():
+                self._restore(self.units[n], snap)
+            for uname in self.order:
+                if uname not in self._cycle_units:
+                    continue
+                self._resolve_unit_inputs(uname, tears=tear_use)
+                self._step_unit(uname)
+            residual = 0.0
+            new_tears: dict[tuple, Stream] = {}
+            for e in self._cycle_edges:
+                produced = self.units[e[0]].outputs.get(e[1], Stream())
+                keys = self._union_keys(produced, tear_use[e])
+                g = self._stream_vector(produced, keys)
+                x = self._stream_vector(tear_use[e], keys)
+                denom = np.maximum(np.abs(g), 1e-9)
+                residual = max(residual, float(np.max(np.abs(g - x) / denom)))
+                if (self._recycle_method == "wegstein" and e in history
+                        and history[e][0] == keys):
+                    _, x_prev, g_prev = history[e]
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        s = np.where(np.abs(x - x_prev) > 1e-30,
+                                     (g - g_prev) / np.where(np.abs(x - x_prev) > 1e-30, x - x_prev, 1.0),
+                                     0.0)
+                    s = np.clip(s, -5.0, 0.0)
+                    q = np.where(np.abs(s - 1.0) > 1e-12, s / (s - 1.0), 0.5)
+                    updated = q * x + (1.0 - q) * g
+                else:
+                    updated = g
+                history[e] = (keys, x, g)
+                new_tears[e] = self._vector_stream(keys, updated)
+            tear_use = new_tears
+            if residual <= self._recycle_tol:
+                break
+        self.last_recycle_iterations = iteration
+        self.last_recycle_residual = residual
+        # Final pass with the converged tears so unit state matches the
+        # converged streams.
+        for n, snap in snapshots.items():
+            self._restore(self.units[n], snap)
+        for uname in self.order:
+            if uname not in self._cycle_units:
+                continue
+            self._resolve_unit_inputs(uname, tears=tear_use)
+            self._step_unit(uname)
 
     def run(self) -> RunResult:
         t0 = _time.time()
