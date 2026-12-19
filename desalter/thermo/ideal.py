@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 
-from ..core.components import COMPONENTS
+from ..core.components import component_data
 from ..core.stream import Stream
 from .provider import PhaseState, ThermoProperties
 from .registry import lookup_pseudo_component
@@ -37,14 +37,14 @@ def _mw(component: str) -> float:
     pc = lookup_pseudo_component(component)
     if pc is not None:
         return pc.mw
-    return COMPONENTS.get(component, {}).get("mw", _DEFAULT_MW)
+    return component_data(component)["mw"]
 
 
 def _tb(component: str) -> float:
     pc = lookup_pseudo_component(component)
     if pc is not None:
         return pc.tb_k
-    return COMPONENTS.get(component, {}).get("tb", _DEFAULT_TB)
+    return component_data(component)["tb"]
 
 
 def _mole_fractions(comp: dict[str, float]) -> dict[str, float]:
@@ -174,7 +174,7 @@ class IdealThermo:
         dT = stream.T - _T_REF
         h = 0.0
         for component, w in stream.comp.items():
-            props = COMPONENTS.get(component, {})
+            props = component_data(component)
             cp_a = props.get("cp_a", 2.0)
             cp_b = props.get("cp_b", 0.0007)
             h += w * (cp_a * dT + cp_b * dT * dT / 2.0)
