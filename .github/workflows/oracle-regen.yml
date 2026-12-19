@@ -21,7 +21,8 @@ jobs:
           curl -sL -o /tmp/dwsim.deb \
             https://github.com/DanWBR/dwsim/releases/download/v9.0.5/dwsim_9.0.5-amd64.deb
           mkdir -p /tmp/dwsim && cd /tmp/dwsim
-          ar x /tmp/dwsim.deb data.tar.* && tar xf data.tar.*
+          ar x /tmp/dwsim.deb
+          tar xf data.tar.*
           find /tmp/dwsim -name "DWSIM.Automation.dll" | head -1
       - name: Build and run the oracle case
         run: oracle/dwsim/regenerate.sh

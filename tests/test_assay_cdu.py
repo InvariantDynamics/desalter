@@ -130,3 +130,42 @@ def test_neqsim_provider_path():
         pytest.skip(f"NeqSim unavailable: {exc}")
     assert 0.0 < unit.vapor_fraction <= 1.0
     assert sum(unit.outputs[p].flow for p in unit.PORTS) == pytest.approx(100.0)
+
+
+def test_vdu_mode_validation():
+    with pytest.raises(ValueError):
+        make_unit(vdu_mode="sideways")
+
+
+def test_vdu_equilibrium_mode_conserves_mass_and_differs_from_windows():
+    case = CduOracleCase.model_validate_json(FIXTURE.read_text())
+    windows = run_unit(make_unit(), fixture_feed(case))
+    equil = run_unit(make_unit(vdu_mode="equilibrium"), fixture_feed(case))
+
+    feed = case.feed.flow_kg_s
+    assert sum(equil.outputs[p].flow for p in equil.PORTS) == pytest.approx(feed)
+    assert 0.0 <= equil.vdu_recovery <= 1.0
+    assert equil.vdu_recovery == pytest.approx(equil._last_vdu_recovery)
+
+    # Equilibrium routing must move material between the windows-mode VGO
+    # cuts and the resid; where it moves depends on the flash, not the windows.
+    delta = sum(abs(equil.outputs[p].flow - windows.outputs[p].flow)
+                for p in ("lvgo", "hvgo", "resid"))
+    assert delta > 0.01
+    # Light products are untouched by the vacuum section.
+    for p in ("lpg", "naphtha", "kerosene", "diesel"):
+        assert equil.outputs[p].flow == pytest.approx(windows.outputs[p].flow)
+
+
+def test_vdu_equilibrium_is_deterministic():
+    case = CduOracleCase.model_validate_json(FIXTURE.read_text())
+    a = run_unit(make_unit(vdu_mode="equilibrium"), fixture_feed(case), steps=10)
+    b = run_unit(make_unit(vdu_mode="equilibrium"), fixture_feed(case), steps=10)
+    assert all(a.outputs[p].flow == b.outputs[p].flow for p in a.PORTS)
+
+
+def test_vdu_equilibrium_respects_vacuum_pressure():
+    case = CduOracleCase.model_validate_json(FIXTURE.read_text())
+    low_p = run_unit(make_unit(vdu_mode="equilibrium", P_vac_kPa=5.0), fixture_feed(case))
+    high_p = run_unit(make_unit(vdu_mode="equilibrium", P_vac_kPa=40.0), fixture_feed(case))
+    assert low_p._last_vdu_recovery > high_p._last_vdu_recovery
