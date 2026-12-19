@@ -11,6 +11,7 @@ cross-stack contract reuse, provenance, and planned integration stages.
 | [DCS operator plane](dcs-operator-plane.md) | Tag, alarm, historian, SOE, HMI, and no-control boundaries. |
 | [Condition assessment](condition-assessment.md) | Observer frame, evidence, uncertainty, abstention, fixtures, and scoring boundary. |
 | [Solver modes](solver.md) | Lagged vs instant propagation, tear-stream detection, and Wegstein recycle convergence. |
+| [Inside-Out plan](inside-out-solver.md) | Plan for the wide-boiling column solver that closes the assay-column, VDU-validation, and RigorousCDU limitations. |
 | [Thermodynamic seam](thermo-seam.md) | Crude assay characterization, provider protocol, ideal Raoult's law model, and its limits. |
 | [Architecture](architecture.md) | System, transport, control, evidence, and verification boundaries. |
 | [Roadmap](roadmap.md) | Implemented phases, acceptance criteria, and future gates. |
