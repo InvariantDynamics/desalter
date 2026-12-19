@@ -119,7 +119,7 @@ class MeshResiduals:
 
 
 # ---------------------------------------------------------------- internals
-def _phase_molar_enthalpy(provider, T: float, P: float,
+def phase_molar_enthalpy(provider, T: float, P: float,
                           comp: dict[str, float], phase: str) -> float:
     """Molar enthalpy (kJ/mol) of one phase at T/P."""
     s = Stream(flow=1.0, T=T, P=P, comp=comp)
@@ -160,8 +160,8 @@ def mesh_residuals(stages: Sequence[StageState], loads: Sequence[StageLoad],
     h_l: list[float] = []
     h_v: list[float] = []
     for j in range(n):
-        h_l.append(_phase_molar_enthalpy(provider, stages[j].T, pressure_kPa[j], stages[j].x, "liquid"))
-        h_v.append(_phase_molar_enthalpy(provider, stages[j].T, pressure_kPa[j], stages[j].y, "vapor"))
+        h_l.append(phase_molar_enthalpy(provider, stages[j].T, pressure_kPa[j], stages[j].x, "liquid"))
+        h_v.append(phase_molar_enthalpy(provider, stages[j].T, pressure_kPa[j], stages[j].y, "vapor"))
 
     for j in range(n):
         st, load = stages[j], loads[j]
