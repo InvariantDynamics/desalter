@@ -123,6 +123,10 @@ operations and evidence layers, rather than reimplementing one.
   (`StageState`, `StageLoad`, `MeshResiduals`) with provider-generic phase
   enthalpies, verified to vanish on converged flash and hand-balanced
   three-stage states and to detect inter-stage perturbations.
+- [x] Inside-Out solver, step 3: Boston-Sullivan inner loop (`K = b Kb`,
+  per-component tridiagonal M solve, bubble-point scale update, rigorous K
+  refresh). The paper's theta-linearized simultaneous update is the
+  documented next refinement.
 - [x] Solver upgrade: opt-in instant propagation (zero stream lag) and
   Wegstein recycle convergence with snapshot/restore around iterations;
   default lagged path unchanged and byte-identical.
