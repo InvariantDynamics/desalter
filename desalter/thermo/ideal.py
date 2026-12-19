@@ -30,6 +30,7 @@ _MAX_PSAT = 1.0e7       # kPa, keeps permanent gases finite at high T
 _DEFAULT_TB = 500.0     # K, matches core.components._DEFAULT
 _DEFAULT_MW = 100.0     # kg/kmol, matches core.components._DEFAULT
 _RR_ITERATIONS = 100   # fixed bisection count keeps results deterministic
+_T_REF = 298.15        # K, enthalpy reference for the ideal provider
 
 
 def _mw(component: str) -> float:
@@ -146,4 +147,25 @@ class IdealThermo:
     def properties(self, stream: Stream) -> ThermoProperties:
         props = stream.props
         density = (stream.P * props["mw"] / (_R * stream.T)) if stream.T > 0.0 else 0.0
-        return ThermoProperties(mw=props["mw"], cp=props["cp"], density=density)
+        return ThermoProperties(mw=props["mw"], cp=props["cp"], density=density,
+                                h=self._sensible_enthalpy(stream))
+
+    @staticmethod
+    def _sensible_enthalpy(stream: Stream) -> float:
+        """Ideal-liquid enthalpy (kJ/kg) relative to 298.15 K.
+
+        Integrates each component's ``cp(T) = cp_a + cp_b (T - T_ref)``:
+        ``h_i = cp_a * dT + cp_b * dT^2 / 2``, mass-weighted over the slate.
+        Registered pseudo-components use the default cp slope when absent
+        from the slate.
+        """
+        if stream.T <= 0.0 or not stream.comp:
+            return 0.0
+        dT = stream.T - _T_REF
+        h = 0.0
+        for component, w in stream.comp.items():
+            props = COMPONENTS.get(component, {})
+            cp_a = props.get("cp_a", 2.0)
+            cp_b = props.get("cp_b", 0.0007)
+            h += w * (cp_a * dT + cp_b * dT * dT / 2.0)
+        return h
