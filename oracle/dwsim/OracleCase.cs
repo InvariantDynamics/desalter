@@ -60,7 +60,6 @@ class OracleCase
         interf.CalculateFlowsheet2(sim);
 
         double dutyKw = Convert.ToDouble(duty.EnergyFlow);
-        double heaterDuty = Convert.ToDouble(heater.Duty);
         double vaporKgS = Convert.ToDouble(vapor.GetMassFlow());
         double liquidKgS = Convert.ToDouble(liquid.GetMassFlow());
         double vaporT = Convert.ToDouble(vapor.GetTemperature());
@@ -70,7 +69,6 @@ class OracleCase
             "{",
             "  \"generator\": \"dwsim 9.0.5 headless smoke\",",
             $"  \"heater_duty_kw_energystream\": {dutyKw},",
-            $"  \"heater_duty_kw_unit\": {heaterDuty},",
             $"  \"vapor_flow_kg_s\": {vaporKgS},",
             $"  \"liquid_flow_kg_s\": {liquidKgS},",
             $"  \"vapor_T_K\": {vaporT},",
