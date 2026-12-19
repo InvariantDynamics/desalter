@@ -95,7 +95,10 @@ operations and evidence layers, rather than reimplementing one.
 - [x] Contaminant vector (absolute kg/s per contaminant, additive on mixing)
   on `Stream`; assay feeds derive total sulfur. Per-cut unit partitioning
   arrives with the rigorous CDU.
-- [ ] Enthalpy and energy balance; furnace and exchanger duties.
+- [x] Provider enthalpy: `ThermoProperties.h` (kJ/kg); ideal-liquid sensible
+  enthalpy in the ideal provider, NeqSim enthalpy in the rigorous provider.
+  Reference states differ by design; only same-provider differences are
+  meaningful.
 - [ ] Rigorous CDU/VDU (MESH or NeqSim column), validated against DWSIM as an
   out-of-process oracle.
 - [ ] Implicit/adaptive solver and Wegstein recycle convergence.
