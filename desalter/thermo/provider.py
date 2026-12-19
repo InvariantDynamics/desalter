@@ -33,11 +33,18 @@ class PhaseState:
 
 @dataclass(frozen=True)
 class ThermoProperties:
-    """Intensive mixture properties at the stream's T and P."""
+    """Intensive mixture properties at the stream's T and P.
+
+    ``h`` is specific enthalpy in kJ/kg relative to the provider's own
+    reference state (ideal: liquid at 298.15 K; NeqSim: its internal
+    reference). Reference states differ between providers, so only enthalpy
+    *differences* computed with the same provider are meaningful.
+    """
 
     mw: float       # kg/kmol
     cp: float       # kJ/(kg*K)
     density: float  # kg/m3 (ideal-gas density for the ideal provider)
+    h: float        # kJ/kg
 
 
 @runtime_checkable

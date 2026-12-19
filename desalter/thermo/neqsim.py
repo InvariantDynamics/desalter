@@ -155,6 +155,7 @@ class NeqSimThermo:
             mw=float(fluid.getMolarMass("kg/mol")) * 1000.0,  # kg/kmol
             cp=float(fluid.getCp("kJ/kgK")),
             density=float(fluid.getDensity("kg/m3")),
+            h=float(fluid.getEnthalpy("kJ/kg")),
         )
 
     def fluid_from_assay(self, assay, T: float, P: float, n_cuts: int = 30):
