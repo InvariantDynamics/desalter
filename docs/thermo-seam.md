@@ -63,6 +63,23 @@ solves Rachford-Rice by fixed-count bisection (deterministic), converts mole
 fractions back to mass fractions, and splits the mass flow using the molar
 vapor fraction and each phase's molecular weight.
 
+## Pseudo-component generation
+
+`generate_pseudo_components(assay, n_cuts)` cuts an assay into N equal-mass
+pseudo-components for the rigorous path. Per-cut properties come from:
+
+- boiling point at the cut's mass midpoint (TBP interpolation);
+- gravity from a constant Watson characterization factor anchored at the
+  assay's T50 and bulk gravity: `SG_i = (1.8 Tb_i)^(1/3) / K`, the standard
+  screening assumption when no per-cut gravity curve is reported;
+- molecular weight from Riazi-Daubert.
+
+`Stream.comp` stays a plain `dict[str, float]`, so cut properties live in a
+name-keyed registry (`desalter.thermo.registry`) that both providers consult
+before falling back to the fixed slate. Conflicting re-registration of a name
+is rejected. The default lumped engine never populates the registry, and
+`NeqSimThermo.fluid_from_assay()` builds a characterized fluid directly.
+
 ## NeqSim provider (optional)
 
 `NeqSimThermo` runs an SRK flash through [NeqSim](https://github.com/equinor/neqsim)

@@ -89,8 +89,9 @@ operations and evidence layers, rather than reimplementing one.
   slate.
 - [x] Optional NeqSim provider (SRK, TBP-fraction characterization) behind
   `--extra neqsim`; Java 17+ is required only for that extra.
-- [ ] Assay-driven pseudo-component generation (N cuts, Riazi-Daubert
-  properties) replacing the fixed slate in the rigorous path.
+- [x] Assay-driven pseudo-component generation (N equal-mass cuts, constant
+  Watson K gravity, Riazi-Daubert MW) with a name-keyed property registry for
+  the rigorous path.
 - [ ] Contaminant vector (S, N, metals, CCR, asphaltenes, TAN) on streams.
 - [ ] Enthalpy and energy balance; furnace and exchanger duties.
 - [ ] Rigorous CDU/VDU (MESH or NeqSim column), validated against DWSIM as an

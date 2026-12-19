@@ -5,12 +5,16 @@ the optional seam, an ideal-property implementation, and an assay model that
 maps a crude TBP curve onto the simulator slate.
 """
 from .assay import (CRUDE_SLATE, H2S_COMPONENT, AssaySplit, CrudeAssay,
-                    DistillationPoint, api_from_specific_gravity, characterize,
-                    default_cut_points, mean_molecular_weight,
-                    specific_gravity)
+                    DistillationPoint, PseudoComponent,
+                    api_from_specific_gravity, characterize,
+                    default_cut_points, generate_pseudo_components,
+                    mean_molecular_weight, specific_gravity,
+                    specific_gravity_from_watson_k, watson_k)
 from .ideal import IdealThermo
 from .neqsim import NeqSimThermo
 from .provider import PhaseState, ThermoProperties, ThermoProvider
+from .registry import (clear_registry, lookup_pseudo_component,
+                       register_pseudo_components)
 
 __all__ = [
     "CRUDE_SLATE",
@@ -21,11 +25,18 @@ __all__ = [
     "IdealThermo",
     "NeqSimThermo",
     "PhaseState",
+    "PseudoComponent",
     "ThermoProperties",
     "ThermoProvider",
     "api_from_specific_gravity",
     "characterize",
+    "clear_registry",
     "default_cut_points",
+    "generate_pseudo_components",
+    "lookup_pseudo_component",
     "mean_molecular_weight",
+    "register_pseudo_components",
     "specific_gravity",
+    "specific_gravity_from_watson_k",
+    "watson_k",
 ]

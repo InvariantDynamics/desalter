@@ -21,6 +21,7 @@ import math
 from ..core.components import COMPONENTS
 from ..core.stream import Stream
 from .provider import PhaseState, ThermoProperties
+from .registry import lookup_pseudo_component
 
 _R = 8.314462618        # J/(mol*K) == kJ/(kmol*K)
 _P_ATM = 101.325        # kPa
@@ -32,7 +33,17 @@ _RR_ITERATIONS = 100   # fixed bisection count keeps results deterministic
 
 
 def _mw(component: str) -> float:
+    pc = lookup_pseudo_component(component)
+    if pc is not None:
+        return pc.mw
     return COMPONENTS.get(component, {}).get("mw", _DEFAULT_MW)
+
+
+def _tb(component: str) -> float:
+    pc = lookup_pseudo_component(component)
+    if pc is not None:
+        return pc.tb_k
+    return COMPONENTS.get(component, {}).get("tb", _DEFAULT_TB)
 
 
 def _mole_fractions(comp: dict[str, float]) -> dict[str, float]:
@@ -61,7 +72,7 @@ class IdealThermo:
     def vapor_pressure(self, component: str, T: float) -> float:
         if T <= 0.0:
             raise ValueError("temperature must be positive")
-        tb = COMPONENTS.get(component, {}).get("tb", _DEFAULT_TB)
+        tb = _tb(component)
         dh_vap = _TROUTON * tb
         exponent = -(dh_vap / _R) * (1.0 / T - 1.0 / tb)
         return min(_P_ATM * math.exp(exponent), _MAX_PSAT)
