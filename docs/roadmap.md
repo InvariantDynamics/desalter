@@ -107,7 +107,9 @@ operations and evidence layers, rather than reimplementing one.
   (furnace vapor fraction, VDU recovery), oracle harness in CI. Remaining:
   equilibrium-routed VDU product flows (v2, gated on a recorded DWSIM
   rigorous-column run) and a MESH/inside-out column solver.
-- [ ] Implicit/adaptive solver and Wegstein recycle convergence.
+- [x] Solver upgrade: opt-in instant propagation (zero stream lag) and
+  Wegstein recycle convergence with snapshot/restore around iterations;
+  default lagged path unchanged and byte-identical.
 
 Gates: ideal and NeqSim flash agree on golden cases within stated bands; mass
 and energy closure below 0.1%; deterministic replay preserved; the default

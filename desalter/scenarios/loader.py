@@ -85,6 +85,7 @@ class ScenarioConfig(BaseModel):
     topology: list[tuple[str, str, str, str]] = Field(default_factory=list)
     control_loops: list[ControlLoopConfig] = Field(default_factory=list)
     faults: list[FaultConfig] = Field(default_factory=list)
+    solver: dict[str, Any] = Field(default_factory=dict)
 
     def build_faults(self) -> list[Fault]:
         return [f.to_fault() for f in self.faults]
