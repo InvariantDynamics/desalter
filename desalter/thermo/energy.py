@@ -55,11 +55,13 @@ def equilibrium_enthalpy_flow(stream: Stream, provider,
     s = stream if T is None and P is None else stream.copy(T=T, P=P)
     if s.flow <= 0.0 or not s.comp:
         return 0.0
-    beta = provider.flash(s).vapor_fraction
+    ph = provider.flash(s)
     h = provider.properties(s).h
     latent = getattr(provider, "heat_of_vaporization", None)
     if latent is not None:
-        h += beta * latent(s)
+        # The vapor fraction is molar; latent heat is per kg. Weight by the
+        # vapor *mass* fraction so the mixture enthalpy is consistent.
+        h += (ph.vapor.flow / s.flow) * latent(s)
     return s.flow * h
 
 
