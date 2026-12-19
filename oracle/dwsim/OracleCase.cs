@@ -24,9 +24,19 @@ class OracleCase
         var interf = new DWSIM.Automation.Automation3();
         var sim = interf.CreateFlowsheet();
 
-        sim.AddCompound("n-heptane");
-        sim.AddCompound("n-octane");
-        sim.AddCompound("n-nonane");
+        // Database compound names vary ("n-Heptane" vs "n-heptane"); resolve
+        // against the actually loaded database instead of guessing.
+        var available = sim.AvailableCompounds.Keys.ToList();
+        string Resolve(string pattern) =>
+            available.FirstOrDefault(k => k.ToLowerInvariant().Contains(pattern))
+            ?? throw new Exception($"no compound matching '{pattern}' ({available.Count} available)");
+        var c7 = Resolve("heptane");
+        var c8 = Resolve("octane");
+        var c9 = Resolve("nonane");
+
+        sim.AddCompound(c7);
+        sim.AddCompound(c8);
+        sim.AddCompound(c9);
 
         var feed = (MaterialStream)sim.AddObject(ObjectType.MaterialStream, 50, 50, "FEED");
         var hot = (MaterialStream)sim.AddObject(ObjectType.MaterialStream, 150, 50, "HOT");
@@ -50,9 +60,9 @@ class OracleCase
         feed.SetTemperature(320.0);
         feed.SetPressure(400000.0);
         feed.SetMolarFlow(110.9 + 97.3 + 43.3);           // mol/s, consistent with below
-        feed.SetOverallCompoundMolarFlow("n-heptane", 110.9);
-        feed.SetOverallCompoundMolarFlow("n-octane", 97.3);
-        feed.SetOverallCompoundMolarFlow("n-nonane", 43.3);
+        feed.SetOverallCompoundMolarFlow(c7, 110.9);
+        feed.SetOverallCompoundMolarFlow(c8, 97.3);
+        feed.SetOverallCompoundMolarFlow(c9, 43.3);
 
         heater.CalcMode = Heater.CalculationMode.OutletTemperature;
         heater.OutletTemperature = 643.0;
@@ -69,6 +79,7 @@ class OracleCase
         {
             "{",
             "  \"generator\": \"dwsim 9.0.5 headless smoke\",",
+            $"  \"compounds\": [\"{c7}\", \"{c8}\", \"{c9}\"],",
             $"  \"heater_duty_kw\": {dutyKw},",
             $"  \"heater_duty_kw_energystream\": {dutyKwAlt},",
             $"  \"vapor_flow_kg_s\": {vaporKgS},",
