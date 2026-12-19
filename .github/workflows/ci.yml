@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    name: test (core)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: uv sync --extra dev
+      - run: uv run --extra dev python -m compileall -q desalter tests
+      - run: uv run --extra dev pytest -q
+      - run: uv run --extra dev python -m desalter export-contracts --out schemas --check
+
+  neqsim:
+    name: test (NeqSim provider)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: uv sync --extra dev --extra neqsim
+      - run: uv run --extra dev --extra neqsim pytest -q tests/test_neqsim_provider.py
