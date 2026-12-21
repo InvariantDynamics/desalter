@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "desalter"
 version = "0.1.0"
 description = "Open-source refinery and petrochemical simulator for AI world modeling"
-license = "Apache-2.0"
+license = "LicenseRef-MITNC-1.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
